@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>【示意圖】新版首頁 淺色版</title>
+<style>
+:root{--bg:#f4f6fa;--surface:#ffffff;--surface2:#eef2f8;--border:#dde3ec;--accent:#2f6fde;--green:#15803d;--yellow:#b45309;--red:#dc2626;--purple:#7c3aed;--text:#1f2937;--text2:#4b5563;--text3:#6b7280;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);font-size:14px;}
+.app{display:flex;min-height:100vh;}
+.sidenav{width:190px;background:var(--surface);border-right:1px solid var(--border);padding:18px 12px;display:flex;flex-direction:column;gap:4px;}
+.logo{font-size:17px;font-weight:700;color:var(--accent);padding:0 8px 14px;}
+.nav{padding:10px 12px;border-radius:8px;color:var(--text2);}
+.nav.active{background:#e8f0fe;color:var(--accent);font-weight:700;}
+.later{padding:7px 12px;color:var(--text3);opacity:.7;}
+.sec{margin-top:14px;padding:0 12px;font-size:12px;color:var(--text3);}
+.main{flex:1;padding:22px 26px;min-width:0;}
+.banner{background:#fff7e6;border:1px solid #f5d08a;color:#8a5a00;border-radius:10px;padding:8px 14px;font-size:13px;margin-bottom:14px;}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;}
+.title{font-size:22px;font-weight:800;}
+.date{font-size:13px;color:var(--text3);margin-top:2px;}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.group-title{font-size:13px;color:var(--text3);margin:0 0 8px;}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.lab{font-size:13px;color:var(--text2);font-weight:600;}
+.val{font-size:30px;font-weight:800;margin-top:4px;}
+.sub{font-size:12px;color:var(--text3);margin-top:2px;}
+.c-red .val{color:var(--red);} .c-blue .val{color:var(--accent);} .c-amber .val{color:var(--yellow);} .c-purple .val{color:var(--purple);} .c-green .val{color:var(--green);}
+.c-red{border-color:#f5c2c2;}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.ph{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
+.pt{font-weight:800;font-size:15px;} .pi{font-size:12px;color:var(--text3);}
+table{width:100%;border-collapse:collapse;}
+td{padding:9px 14px;border-bottom:1px solid #eef1f5;font-size:13px;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;}
+.t-red{background:#fdecec;color:var(--red);} .t-blue{background:#e8f0fe;color:var(--accent);} .t-amber{background:#fdf3e1;color:var(--yellow);} .t-gray{background:#eef1f5;color:var(--text2);}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;}
+.muted{color:var(--text3);}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidenav">
+    <div class="logo">⚡ 客服案件管理系統</div>
+    <div class="nav active">🏠 首頁</div>
+    <div class="nav">📋 案件列表</div>
+    <div class="nav">📊 分析報表</div>
+    <div class="nav">💬 LINE 匯入</div>
+    <div class="sec">之後再做</div>
+    <div class="later">📚 知識庫</div>
+    <div class="later">🔔 通知</div>
+  </nav>
+  <main class="main">
+    <div class="banner">這是示意圖：數字是 12/14 的真實統計，清單裡的公司和內容是假的範例。</div>
+    <div class="head">
+      <div><div class="title">早安，今天要處理的事</div><div class="date">2026-12-15（二）</div></div>
+      <div style="display:flex;gap:8px"><span class="btn">重新整理</span><span class="btn primary">＋ 新增案件</span></div>
+    </div>
+
+    <div class="group-title">今天</div>
+    <div class="cards">
+      <div class="card c-blue"><div class="lab">今日新案件</div><div class="val">1</div><div class="sub">點了看今天的案件</div></div>
+      <div class="card c-red"><div class="lab">LINE 今天有新訊息</div><div class="val">10</div><div class="sub">個對話，平日約 6–14 個</div></div>
+      <div class="card c-amber"><div class="lab">待開發票</div><div class="val">13</div><div class="sub">已結案還沒開</div></div>
+      <div class="card c-green"><div class="lab">SWIFT 新案</div><div class="val">2</div><div class="sub">本週開始承接</div></div>
+      <div class="card"><div class="lab">逾期未結</div><div class="val" style="color:var(--text2)">42</div><div class="sub">超過 7 天，不含 SWIFT 舊案</div></div>
+    </div>
+
+    <div class="group-title">未結案卡在誰那裡</div>
+    <div class="cards">
+      <div class="card c-purple"><div class="lab">你處理中</div><div class="val">13</div></div>
+      <div class="card"><div class="lab">等技師</div><div class="val">29</div></div>
+      <div class="card"><div class="lab">等工程師</div><div class="val">7</div></div>
+      <div class="card"><div class="lab">等專案交接</div><div class="val">15</div><div class="sub">另有 SWIFT 舊案 8 件不追</div></div>
+      <div class="card"><div class="lab">待派工</div><div class="val">2</div></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="panel">
+          <div class="ph"><span class="pt">今天要處理</span><span class="pi">新案件和今天的 LINE 對話</span></div>
+          <table>
+            <tr><td><span class="dot"></span>LINE</td><td>範例物流群組</td><td class="muted">車機一直離線，麻煩幫忙看</td><td class="muted">07:12</td></tr>
+            <tr><td><span class="dot"></span>LINE</td><td>王先生（個人）</td><td class="muted">發票抬頭要改</td><td class="muted">昨天 18:40</td></tr>
+            <tr><td><span class="tag t-blue">新案件</span></td><td>範例運輸</td><td class="muted">GPS 定位不準</td><td class="muted">今天</td></tr>
+            <tr><td><span class="tag t-green t-blue" style="background:#e7f5ec;color:var(--green)">SWIFT</span></td><td>範例環保</td><td class="muted">地磅資料未回傳</td><td class="muted">昨天</td></tr>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="ph"><span class="pt">要追的舊案</span><span class="pi">照卡住的人分，最久的在上面</span></div>
+          <table>
+            <tr><td><span class="tag t-red">等技師</span></td><td>範例冷鏈</td><td class="muted">已過 21 天</td></tr>
+            <tr><td><span class="tag t-amber">等工程師</span></td><td>範例客運</td><td class="muted">已過 12 天</td></tr>
+            <tr><td><span class="tag t-gray">你處理中</span></td><td>範例貨運</td><td class="muted">已過 9 天</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
