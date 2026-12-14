@@ -62,13 +62,19 @@ const CASE_LOAD_LIMIT=1000;
 async function loadRecords(){
   setLoading(true);
   try{
-    const rows=await sbFetch(`cases?order=occurred_at.desc.nullslast,date.desc.nullslast&limit=${CASE_LOAD_LIMIT}`);
+    // 一次讀 1000 筆，分批讀完全部案件（之前只讀最新 1000 筆，較舊的未結案件會看不到）
+    const rows=[];
+    for(let offset=0;offset<20000;offset+=CASE_LOAD_LIMIT){
+      const batch=await sbFetch(`cases?order=occurred_at.desc.nullslast,date.desc.nullslast,id.asc&limit=${CASE_LOAD_LIMIT}&offset=${offset}`);
+      rows.push(...batch);
+      if(batch.length<CASE_LOAD_LIMIT) break;
+    }
     records=rows
       .map(fromRow)
       .sort((a,b)=>(toDateValue(b.date)?.getTime()||0)-(toDateValue(a.date)?.getTime()||0));
     document.getElementById('totalCount').textContent=records.length;
     const limitNotice=document.getElementById('caseLimitNotice');
-    if(limitNotice) limitNotice.style.display=rows.length>=CASE_LOAD_LIMIT?'':'none';
+    if(limitNotice) limitNotice.style.display='none';
     applyFilters();
     renderDailyTodo();
   }catch(e){

@@ -243,7 +243,7 @@ textarea.fi{resize:vertical;min-height:68px;}
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
     <div class="auth-title">客服案件管理系統</div>
-    <div class="auth-sub">請使用 Supabase Auth 帳號登入。此版本不執行 RLS migration，完整資料權限仍需後續搭配 Supabase RLS 收斂。</div>
+    <div class="auth-sub">請使用客服帳號登入。</div>
     <form class="auth-form" id="authForm">
       <div class="fgr">
         <div class="flb">Email</div>
@@ -261,7 +261,7 @@ textarea.fi{resize:vertical;min-height:68px;}
 
 <div class="app">
   <div class="topbar">
-    <div class="topbar-logo">⚡ 售服案件系統</div>
+    <div class="topbar-logo">⚡ 客服案件管理系統</div>
     <div style="font-size:12px;color:var(--text3)">共 <span id="totalCount">0</span> 筆<span id="caseLimitNotice" style="display:none;color:var(--orange);margin-left:6px" title="系統一次最多載入 1000 筆最新案件，較舊案件與部分統計可能未納入。">⚠ 已達載入上限</span></div>
     <div class="topbar-tabs">
       <button class="tab-btn active" onclick="switchView('records',this)">📋 案件列表</button>
@@ -394,7 +394,7 @@ textarea.fi{resize:vertical;min-height:68px;}
         <div class="line-state-card"><div class="line-state-label">建議建案</div><div class="line-state-value" id="lineSuggestCaseCount">0</div></div>
         <div class="line-state-card"><div class="line-state-label">待歸戶</div><div class="line-state-value" id="lineUnmappedCount">0</div></div>
         <div class="line-state-card"><div class="line-state-label">重複警示</div><div class="line-state-value" id="lineDuplicateCount">0</div></div>
-        <div class="line-state-card"><div class="line-state-label">錯誤</div><div class="line-state-value" id="lineErrorCount">0</div></div>
+        <div class="line-state-card"><div class="line-state-label">圖片/貼圖/檔案</div><div class="line-state-value" id="lineErrorCount">0</div></div>
       </div>
 
       <div class="line-alert" id="lineImportAlert"></div>
@@ -411,7 +411,7 @@ textarea.fi{resize:vertical;min-height:68px;}
               <span class="badge line-status-classified">已分類</span>
               <span class="badge line-status-linked">已連結</span>
               <span class="badge line-status-archived">已封存</span>
-              <span class="badge line-status-error">需處理</span>
+              <span class="badge line-status-error">圖片/貼圖/檔案</span>
             </div>
           </section>
         </div>
@@ -424,7 +424,7 @@ textarea.fi{resize:vertical;min-height:68px;}
               <div class="line-import-actions">
                 <select id="lineStatusFilter" onchange="refreshLineImportPendingRows()" style="width:auto">
                   <option value="pending">待分類</option>
-                  <option value="error">需處理</option>
+                  <option value="error">圖片/貼圖/檔案</option>
                   <option value="linked">已連結</option>
                   <option value="archived">已封存</option>
                   <option value="all">全部</option>

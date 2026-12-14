@@ -3,7 +3,7 @@ const LINE_IMPORT_STATUS_LABELS = {
   classified: '已分類',
   linked: '已連結',
   archived: '已封存',
-  error: '需處理'
+  error: '圖片/貼圖/檔案'
 };
 
 const LINE_IMPORT_WARNING_LABELS = {
