@@ -285,7 +285,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
     <div class="auth-title">客服案件管理系統</div>
-    <div class="auth-sub">請使用 Supabase Auth 帳號登入。此版本不執行 RLS migration，完整資料權限仍需後續搭配 Supabase RLS 收斂。</div>
+    <div class="auth-sub">請使用客服帳號登入。</div>
     <form class="auth-form" id="authForm">
       <div class="fgr">
         <div class="flb">Email</div>
@@ -303,7 +303,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 
 <div class="app app-shell">
   <nav class="sidenav">
-    <div class="sidenav-logo">⚡ 售服案件系統</div>
+    <div class="sidenav-logo">⚡ 客服案件管理系統</div>
     <div class="sidenav-sub">首頁預覽版<span class="preview-flag">預覽</span></div>
     <button class="tab-btn" data-view="records" onclick="switchView('records',this)">📋 案件列表</button>
     <button class="tab-btn" data-view="analytics" onclick="switchView('analytics',this)">📊 分析報表</button>
@@ -472,7 +472,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
         <div class="line-state-card"><div class="line-state-label">建議建案</div><div class="line-state-value" id="lineSuggestCaseCount">0</div></div>
         <div class="line-state-card"><div class="line-state-label">待歸戶</div><div class="line-state-value" id="lineUnmappedCount">0</div></div>
         <div class="line-state-card"><div class="line-state-label">重複警示</div><div class="line-state-value" id="lineDuplicateCount">0</div></div>
-        <div class="line-state-card"><div class="line-state-label">錯誤</div><div class="line-state-value" id="lineErrorCount">0</div></div>
+        <div class="line-state-card"><div class="line-state-label">圖片/貼圖/檔案</div><div class="line-state-value" id="lineErrorCount">0</div></div>
       </div>
 
       <div class="line-alert" id="lineImportAlert"></div>
@@ -489,7 +489,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
               <span class="badge line-status-classified">已分類</span>
               <span class="badge line-status-linked">已連結</span>
               <span class="badge line-status-archived">已封存</span>
-              <span class="badge line-status-error">需處理</span>
+              <span class="badge line-status-error">圖片/貼圖/檔案</span>
             </div>
           </section>
         </div>
@@ -502,7 +502,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
               <div class="line-import-actions">
                 <select id="lineStatusFilter" onchange="refreshLineImportPendingRows()" style="width:auto">
                   <option value="pending">待分類</option>
-                  <option value="error">需處理</option>
+                  <option value="error">圖片/貼圖/檔案</option>
                   <option value="linked">已連結</option>
                   <option value="archived">已封存</option>
                   <option value="all">全部</option>
@@ -712,7 +712,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.classification-v31.js?v=20261117-project-classifications"></script>
 <script src="./客服記錄系統.classification.js?v=20261105-order-tracking"></script>
 <script src="./客服記錄系統.core.js?v=20261021-lize"></script>
-<script src="./客服記錄系統.data.js?v=20261021-lize"></script>
+<script src="./客服記錄系統.data.js?v=20261215-1"></script>
 <script src="./客服記錄系統.auth.js?v=20260725-2"></script>
 <script src="./客服記錄系統.form.js?v=20260928-v2"></script>
 <script src="./客服記錄系統.list.js?v=20261021-lize"></script>
@@ -720,8 +720,8 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.app.js?v=20261118-swift-companies"></script>
 <script src="./客服記錄系統.status.js?v=20260513-1"></script>
 <script src="./客服記錄系統.import.js?v=20261021-lize"></script>
-<script src="./客服記錄系統.line-import.js?v=20261110-company"></script>
-<script src="./客服記錄系統.todo.js?v=20260603-1"></script>
+<script src="./客服記錄系統.line-import.js?v=20261215-1"></script>
+<script src="./客服記錄系統.todo.js?v=20261215-1"></script>
 <script src="./客服記錄系統.home.js?v=20261214-1"></script>
 <script src="./客服記錄系統.batch.js?v=20260513-1"></script>
 <script src="./客服記錄系統.actions.js?v=20260725-3"></script>
