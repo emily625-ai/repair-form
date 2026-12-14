@@ -37,7 +37,9 @@ function createTodoItem({color,icon,text,action=''}){
 }
 
 function getTodayTodoDateText(){
-  return new Date().toISOString().slice(0,10);
+  // 用台灣當地日期，不用 UTC（UTC 在早上 8 點前會算成前一天）
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
 function collectDailyTodos(){
