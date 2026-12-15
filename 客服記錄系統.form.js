@@ -246,6 +246,25 @@ function parseQuickText(){
   if(!text){alert('請先貼上 LINE 訊息內容');return;}
   
   quickParsed = {};
+  const sc = window.SurveyCakePaste ? window.SurveyCakePaste.parse(text) : null;
+  if(sc){
+    quickParsed = Object.assign({}, sc);
+    const scItems = [
+      ['🧾 來源', 'SurveyCake 報修（凱擘）'],
+      ['📅 填答時間', sc.date.replace('T',' ')],
+      ['🚗 車牌', sc.plate||'（客戶沒填）'],
+      ['📍 站所', sc.station],
+      ['👤 聯絡人', sc.contact],
+      ['📞 電話', sc.phone],
+      ['🏷️ 問題類型', sc.issueType],
+      ['📝 問題描述', sc.detail||'（未填說明）'],
+    ];
+    document.getElementById('quickResultContent').innerHTML = scItems.map(([k,v])=>
+      `<div style="display:flex;gap:8px;margin-bottom:5px"><span style="color:var(--text3);min-width:80px">${k}</span><span style="color:var(--text);flex:1">${escapeHtml(v||'—')}</span></div>`
+    ).join('');
+    document.getElementById('quickResult').style.display='block';
+    return;
+  }
   const lines = text.split(/[\r\n]+/).map(l=>l.trim()).filter(Boolean);
   const datePatterns = [
     /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*(\d{1,2}):(\d{2})/,
@@ -344,9 +363,14 @@ function applyQuickResult(){
   document.getElementById('fSurveyReplied').checked=false;
   document.getElementById('fCloseDate').value='';
   let desc = quickParsed.description||'';
-  if(quickParsed.location) desc = quickParsed.location + '\n' + desc;
-  if(quickParsed.contact) desc += '\n聯絡人：' + quickParsed.contact;
-  if(quickParsed.phone) desc += '\n電話：' + quickParsed.phone;
+  if(quickParsed.source==='surveycake'){
+    document.getElementById('fChannel').value='surveycake';
+    document.getElementById('fCompany').value=quickParsed.company;
+  } else {
+    if(quickParsed.location) desc = quickParsed.location + '\n' + desc;
+    if(quickParsed.contact) desc += '\n聯絡人：' + quickParsed.contact;
+    if(quickParsed.phone) desc += '\n電話：' + quickParsed.phone;
+  }
   document.getElementById('fDescription').value=desc.trim();
   document.getElementById('fResult').value='';
   window._lineImportContext=null;
