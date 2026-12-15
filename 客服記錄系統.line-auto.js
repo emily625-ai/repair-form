@@ -2,7 +2,7 @@
 // 純函式，不讀寫資料庫。預覽頁和日後正式版共用同一套規則。
 // 規則：
 //  1. 客套話／現場作業回報 → 自動封存
-//  2. 同一個群組（或同一個人）3 天內已連結過案件，且該案件還沒結案 → 自動掛到那個案件
+//  2. 同一個群組 3 天內（一對一私訊的同一個人放寬到 14 天）已連結過案件，且該案件還沒結案 → 自動掛到那個案件
 //     - 訊息裡有車號：車號要對得上這個對話的某個進行中案件；對不上就留給人看（可能是新問題）
 //     - 同時有好幾個進行中案件：先比車號，比不到就掛最近一次連結的案件
 //  3. 其他 → 留給人處理
@@ -11,7 +11,8 @@
   const ROUTINE_LOG = /^@?[^\d]{0,12}\d{3,4}(開始|結束)(丟|清運|作業|進場|倒)?[^\d]{0,8}$/;
   const PLATE = /(?:^|[^A-Z0-9])([A-Z]{2,4}-?\d{3,4}|\d{3,4}-?[A-Z]{2,4}|\d{2}-?[A-Z0-9]{2})(?=$|[^A-Z0-9])/gi;
   const NEW_ISSUE = /(請問|請教|反應|反映|問題|無法|不能|不行|故障|異常|沒有收到|沒收到|權限|新增|申請|報價|另外|還有一|又有|再請|請協助|請幫忙|幫忙確認|麻煩確認|是否可以|可否|可以.*嗎)/;
-  const WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+  const WINDOW_MS = 3 * 24 * 60 * 60 * 1000;          // 群組：3 天
+  const PERSON_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;  // 一對一私訊：14 天（回測 30 天內多掛 13 筆、0 筆掛錯）
   const CLOSED = new Set(['結案']);
 
   function plateKey(value) {
@@ -54,8 +55,11 @@
     if (isCourtesy(text)) return { action: 'archive', reason: '客套話' };
 
     const at = new Date(message.received_at).getTime();
+    const isPerson = !message.group_id;
+    const windowMs = isPerson ? PERSON_WINDOW_MS : WINDOW_MS;
+    const windowLabel = isPerson ? '同一個人 14 天內' : '同一群組 3 天內';
     const recent = (history || [])
-      .filter(h => h.case_id && new Date(h.received_at).getTime() < at && at - new Date(h.received_at).getTime() <= WINDOW_MS)
+      .filter(h => h.case_id && new Date(h.received_at).getTime() < at && at - new Date(h.received_at).getTime() <= windowMs)
       .sort((a, b) => new Date(b.received_at) - new Date(a.received_at));
     const openIds = [];
     recent.forEach(h => {
@@ -70,7 +74,7 @@
       if (hit) return { action: 'link', case_id: hit, reason: '車號相同的進行中案件' };
       return { action: 'leave', reason: '提到其他車號，可能是新問題' };
     }
-    return { action: 'link', case_id: openIds[0], reason: '同一對話 3 天內的進行中案件' };
+    return { action: 'link', case_id: openIds[0], reason: `${windowLabel}的進行中案件` };
   }
 
   // ===== 分類建議：從過去案件學 =====
@@ -140,7 +144,7 @@
     };
   }
 
-  const api = { decide, platesIn, isCourtesy, isCaseOpenAt, plateKey, WINDOW_MS, buildClassifier, classify };
+  const api = { decide, platesIn, isCourtesy, isCaseOpenAt, plateKey, WINDOW_MS, PERSON_WINDOW_MS, buildClassifier, classify };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LineAuto = api;
 })(typeof window !== 'undefined' ? window : globalThis);
