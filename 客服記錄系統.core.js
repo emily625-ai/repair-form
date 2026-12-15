@@ -161,9 +161,9 @@ function isClosedStatus(status){
   return status==='結案';
 }
 
+// 2026-12-15 宗悌：派工日期時間改為非必填，轉派時不再跳出提醒。
 function validateStatusTransition(status, dispatchDate){
-  if(!isDispatchStatus(status) || dispatchDate) return true;
-  return confirm(`目前狀態改為「${status}」，但尚未填寫派工日期時間，確定要繼續儲存嗎？`);
+  return true;
 }
 
 function buildStatusPatch(record, newStatus, extraData={}){
