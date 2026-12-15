@@ -91,6 +91,7 @@ async function refreshLineImportPendingRows(options = {}) {
     await loadLineOaReplyData();
     const rows = await loadLineMessageRecords(lineImportStatusFilter);
     lineImportPendingRows = Array.isArray(rows) ? rows.map(mapLineMessageRecordToUiRow) : [];
+    applyLineGroupRules(lineImportPendingRows);
     lineImportStorageMode = 'remote';
     renderLinePendingMessages();
     updateLineImportStats();
@@ -328,7 +329,7 @@ function openLineMessageDetail(id) {
         </div>
         <div class="di">
           <div class="dl">建議處理</div>
-          <div class="dv">${escapeHtml(LINE_SUGGEST_LABELS[row.suggestion] || '-')}</div>
+          <div class="dv">${escapeHtml(LINE_SUGGEST_LABELS[row.suggestion] || '-')}${row.suggest_reason ? `（${escapeHtml(row.suggest_reason)}）` : ''}</div>
         </div>
         <div class="di">
           <div class="dl">建議分類</div>
@@ -1056,7 +1057,7 @@ function buildLineReplyBadge(row) {
   if (info.state === 'replied') {
     return `<div class="line-reply-badge line-reply-done" title="${escapeHtml(info.reply.reply_text || '')}">已回 ${escapeHtml(formatLineClock(info.reply.replied_at))}</div>`;
   }
-  if (info.state === 'waiting' && (row.status === 'pending' || row.status === 'error')) {
+  if (info.state === 'waiting' && row.suggestion !== 'archive' && (row.status === 'pending' || row.status === 'error')) {
     return '<div class="line-reply-badge line-reply-wait">還沒回</div>';
   }
   return '';
@@ -1110,4 +1111,58 @@ async function renderLineConversation(row) {
   } catch (error) {
     box.innerHTML = `<div class="line-conv-empty">對話讀取失敗：${escapeHtml(error.message || String(error))}</div>`;
   }
+}
+
+
+// ===== 群組規則（2026-12-15 宗悌）=====
+// 榮福群組：問題都要記錄，不自動封存（客套話照舊）。
+// 奇雲 SWIFT 群組：同事和客戶的往來先建議封存；但只要是反應系統問題，
+// 或是工程師和客戶在談異常（包含異常之後的回覆，例如「今晨正常」），就要記錄、不封存。
+// 只看系統／異常，不看發票、報價、施工這些（奇雲那邊自己處理）
+const LINE_SWIFT_SYSTEM_PATTERN = /(故障|異常|不能用|無法|壞了|離線|斷線|錯誤|當機|卡住|跑不|跳出|系統|平台|地磅|辨識|查核|資料|報表|數據|正常|恢復|重開|重啟|重傳|重跑|上傳|連線|網路|攝影機|相機|鏡頭|車牌|登入|帳號|密碼)/i;
+const LINE_SWIFT_FOLLOWUP_MINUTES = 120;
+
+function getLineGroupKind(row) {
+  if (!row.group_id) return '';
+  const name = String(row.group_name || lineOaChatsByKey.get(row.group_id)?.chat_name || '');
+  if (/榮福/.test(name)) return 'rongfu';
+  if (/奇雲/.test(name) && /SWIFT/i.test(name)) return 'swift';
+  return '';
+}
+
+function isLineSystemIssueText(text) {
+  const value = String(text || '');
+  return LINE_SWIFT_SYSTEM_PATTERN.test(value);
+}
+
+function applyLineGroupRules(rows) {
+  const byGroup = new Map();
+  rows.forEach(row => {
+    if (getLineGroupKind(row) !== 'swift') return;
+    if (!byGroup.has(row.group_id)) byGroup.set(row.group_id, []);
+    byGroup.get(row.group_id).push(row);
+  });
+  byGroup.forEach(groupRows => {
+    groupRows.sort((a, b) => (lineTimeMs(a.received_at_raw) ?? 0) - (lineTimeMs(b.received_at_raw) ?? 0));
+    let lastIssueMs = null;
+    groupRows.forEach(row => {
+      const text = row.raw_message || '';
+      const ms = lineTimeMs(row.received_at_raw);
+      if (text.startsWith('{')) return; // 圖片／貼圖照舊待看
+      if (isLineSystemIssueText(text)) {
+        if (row.suggestion !== 'case') row.suggestion = 'review';
+        row.suggest_reason = '奇雲群組：跟系統或異常有關，要記錄';
+        lastIssueMs = ms;
+        return;
+      }
+      const compact = text.replace(/\s+/g, '');
+      if (lastIssueMs != null && ms != null && ms - lastIssueMs <= LINE_SWIFT_FOLLOWUP_MINUTES * 60000 && compact.length <= 40 && !LINE_COURTESY_PATTERN.test(compact)) {
+        row.suggestion = 'review';
+        row.suggest_reason = '奇雲群組：接在異常討論後面的回覆，要記錄';
+        return;
+      }
+      row.suggestion = 'archive';
+      row.suggest_reason = '奇雲群組：不是系統問題，建議封存';
+    });
+  });
 }
