@@ -225,6 +225,7 @@ function renderLinePendingMessages() {
   }
   if (empty) empty.style.display = 'none';
   tbody.innerHTML = visibleRows.map(row => buildLineImportRow(row)).join('');
+  loadLineImageThumbs(tbody);
 }
 
 function buildLineImportRow(row) {
@@ -238,7 +239,7 @@ function buildLineImportRow(row) {
     <tr>
       <td>${escapeHtml(row.sender_name)}</td>
       <td>${buildLineCompanyCell(row)}</td>
-      <td>${escapeHtml(messagePreview)}</td>
+      <td>${buildLineImageThumb(row) || escapeHtml(messagePreview)}</td>
       <td>${buildLineSuggestBadge(row.suggestion)}</td>
       <td>${escapeHtml(row.received_at || '-')}</td>
       <td>${buildLineStatusBadge(row.status)}</td>
@@ -332,13 +333,85 @@ function openLineMessageDetail(id) {
       </div>
       <div class="dst">訊息內容</div>
       <div class="line-detail-message">${escapeHtml(row.raw_message || '-')}</div>
+      ${getLineImageMessageId(row) ? `<div style="margin:8px 0 14px">${buildLineImageThumb(row, 'large')}</div>` : ''}
       <div class="dst">搜尋用文字</div>
       <div class="line-detail-message">${escapeHtml(row.normalized_message || '-')}</div>
     `;
   }
 
+  if (body) loadLineImageThumbs(body);
   const modal = document.getElementById('lineDetailModal');
   if (modal) modal.classList.add('open');
+}
+
+// ===== LINE 圖片（後端存在 Supabase Storage 的 line-media，只有登入的人看得到）=====
+const LINE_MEDIA_BUCKET = 'line-media';
+const lineImageUrlCache = new Map();
+
+function getLineImageMessageId(row) {
+  const raw = String(row?.original_raw_message || '').trim();
+  if (!raw.startsWith('{')) return '';
+  try {
+    const payload = JSON.parse(raw);
+    return payload.message_type === 'image' && payload.message_id ? String(payload.message_id) : '';
+  } catch (error) {
+    return '';
+  }
+}
+
+function buildLineImageThumb(row, size) {
+  const messageId = getLineImageMessageId(row);
+  if (!messageId) return '';
+  const large = size === 'large';
+  const style = large
+    ? 'max-width:100%;max-height:420px;border-radius:10px;cursor:zoom-in;display:block'
+    : 'width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block';
+  return `<span class="line-image-slot" data-line-image="${escapeHtml(messageId)}" data-size="${large ? 'large' : 'small'}" style="display:inline-block">`
+    + `<span class="muted" style="font-size:12px">圖片載入中…</span>`
+    + `<img alt="LINE 圖片" style="${style};display:none" onclick="openLineImage('${escapeHtml(messageId)}')">`
+    + `</span>`;
+}
+
+async function fetchLineImageUrl(messageId) {
+  if (lineImageUrlCache.has(messageId)) return lineImageUrlCache.get(messageId);
+  const promise = (async () => {
+    const token = typeof getFreshAuthAccessToken === 'function'
+      ? await getFreshAuthAccessToken()
+      : (typeof getAuthAccessToken === 'function' ? getAuthAccessToken() : '');
+    if (!token) return '';
+    const res = await fetch(`${SUPA_URL}/storage/v1/object/authenticated/${LINE_MEDIA_BUCKET}/line/${encodeURIComponent(messageId)}.jpg`, {
+      headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + token }
+    });
+    if (!res.ok) return '';
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  })().catch(() => '');
+  lineImageUrlCache.set(messageId, promise);
+  const url = await promise;
+  if (!url) lineImageUrlCache.delete(messageId);
+  return url;
+}
+
+function loadLineImageThumbs(container) {
+  if (!container) return;
+  container.querySelectorAll('.line-image-slot[data-line-image]').forEach(async slot => {
+    const messageId = slot.dataset.lineImage;
+    const url = await fetchLineImageUrl(messageId);
+    const label = slot.querySelector('span');
+    const img = slot.querySelector('img');
+    if (url && img) {
+      img.src = url;
+      img.style.display = 'block';
+      if (label) label.remove();
+    } else if (label) {
+      label.textContent = '圖片訊息（這張沒有存到，可在 LINE 查看）';
+    }
+  });
+}
+
+async function openLineImage(messageId) {
+  const url = await fetchLineImageUrl(messageId);
+  if (url) window.open(url, '_blank');
 }
 
 async function updateLinePendingStatus(id, nextStatus) {

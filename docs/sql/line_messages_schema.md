@@ -133,3 +133,11 @@ Rollback must remove:
 - The `line_messages` table.
 
 Rollback must not affect existing tables such as `cases` or `activity_log`.
+
+## LINE 圖片存放（2026-12-15）
+
+- 後端 report-api 收到 LINE 圖片訊息後，在背景下載、長邊縮到 1280px JPEG，存到 Supabase Storage 私有 bucket `line-media`，路徑 `line/<LINE message_id>.jpg`。
+- `line_messages.raw_message` 的 JSON 裡已有 `message_id`，前端用它組出路徑，不需要新欄位。
+- 只有登入、角色 admin / cs 的人能讀（policy `line_media_select_cs`）；上傳用後端 service_role。
+- 影片、檔案先不存。存圖片失敗不影響訊息匯入。
+- SQL：`2026-12-15_line_media_bucket.sql`，還原：`2026-12-15_line_media_bucket_rollback.sql`。
