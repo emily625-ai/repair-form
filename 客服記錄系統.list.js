@@ -375,6 +375,11 @@ function showDetail(idx){
   const notifyBtn = document.getElementById('dNotifyBtn');
   notifyBtn.style.display = r.status==='結案' ? '' : 'none';
   notifyBtn._record = r;
+  const reopenBtn = document.getElementById('dReopenBtn');
+  if(reopenBtn){
+    reopenBtn.style.display = r.status==='結案' && typeof reopenCase==='function' ? '' : 'none';
+    reopenBtn.onclick = ()=>reopenCase(r);
+  }
   const clickupBtn = document.getElementById('dClickupBtn');
   if(clickupBtn){
     const caseLink = typeof getCaseLink==='function' ? getCaseLink(r) : null;

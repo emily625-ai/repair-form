@@ -79,10 +79,14 @@ function updateV3Project(){
   const project=document.getElementById('fProject').value;
   document.getElementById('projectClassificationStatus').textContent=project&&!V3_PROJECT_PRODUCTS[project]?'此專案的產品與問題分類尚待設定，暫時無法新增分類案件。':'';
   v2Options('fNewProduct',V3_PROJECT_PRODUCTS[project]||[]);
+  const natures=v3NaturesFor(project);
+  const current=document.getElementById('fCaseNature').value;
+  v2Options('fCaseNature',natures,natures.includes(current)?current:'');
   updateV2Categories();
 }
 function updateV2Categories(){
   const nature=document.getElementById('fCaseNature').value;
+  updateClassificationRouting(null);
   const items=nature?v3Active(document.getElementById('fNewProduct').value,nature,document.getElementById('fProject').value):[];
   v2Options('fNewCategory',[...new Set(items.map(item=>item.category))]);
   updateV2Subcategories();
@@ -103,11 +107,13 @@ function syncClassificationCode(){
 function updateClassificationRouting(item){
   const hint=document.getElementById('classificationRouting');
   if(!hint) return;
-  if(!item?.secondLine){hint.textContent='';return;}
+  const nature=item?.nature||document.getElementById('fCaseNature')?.value;
+  const guide=(typeof V3_NATURE_GUIDE!=='undefined'&&V3_NATURE_GUIDE[nature])||'';
+  if(!item?.secondLine){hint.textContent=guide;return;}
   const route=item.secondLine==='待確認'?'承接窗口需依實際原因確認':`第二線：${item.secondLine}`;
-  let note=item.category==='利澤－硬體設備'?'；僅在已確認設備異常時選用，原因不明先記錄症狀':'';
+  let note=['利澤－硬體設備','利澤－硬體'].includes(item.category)?'；僅在已確認設備異常時選用，原因不明先記錄症狀':'';
   if(item.subcategory.includes('警報暫停')||item.subcategory.includes('警報恢復')) note+='；僅記錄申請，須經業主與承接窗口確認後執行';
-  hint.textContent=`分流參考：客服受理${item.notifyPM?'，副知 PM':''}；${route}${note}。不會自動派工或變更設備。`;
+  hint.textContent=`${guide?guide+' ':''}分流參考：客服受理${item.notifyPM?'，副知 PM':''}；${route}${note}。不會自動派工或變更設備。`;
 }
 function suggestV2Classification(){
   // Do not convert a mention of a technician or a temperature into a diagnosis.
@@ -122,7 +128,7 @@ function initializeV2Form(record=null,editing=false){
   v2Options('fProject',projectNames(),record?.project_name||'');
   updateV3Project();
   setPreservedSelect('fNewProduct',record?.new_product);
-  v2Options('fCaseNature',V3_NATURES,record?.case_nature);
+  v2Options('fCaseNature',v3NaturesFor(record?.project_name),record?.case_nature);
   updateV2Categories();setPreservedSelect('fNewCategory',record?.new_category);
   updateV2Subcategories();setPreservedSelect('fNewSubcategory',record?.new_subcategory);
   v2Options('fTrackingType',V2_TRACKING,record?.tracking_type);
@@ -146,7 +152,7 @@ function validateV2Classification(r){
     if(!V3_PROJECT_PRODUCTS[r.project_name]) throw new Error('此專案的產品分類尚待設定，請先完成分類設定');
     const item=V3_BY_CODE.get(r.classification_code);
     if(!item || item.status!=='使用中' || item.project!==r.project_name || item.product!==r.new_product || item.nature!==r.case_nature || item.category!==r.new_category || item.subcategory!==r.new_subcategory) throw new Error('請選擇有效的V3.1產品、案件類型、大類與次分類，分類代碼必須一致');
-    if(r.case_nature==='其他/待確認'&&!r.classification_note?.trim()) throw new Error('資訊待補案件請填寫缺少的資訊或待確認事項');
+    if(['其他/待確認','資訊待補'].includes(r.case_nature)&&!r.classification_note?.trim()) throw new Error('資訊待補案件請填寫缺少的資訊或待確認事項');
     if(r.tracking_type&&!V2_TRACKING.includes(r.tracking_type)) throw new Error('請選擇有效的追蹤類型');
     return;
   }
@@ -205,7 +211,7 @@ function exportV2Fields(r){return Object.fromEntries(V2_FIELDS.map((key,i)=>[V2_
 // Legacy fields are compatibility values, never a substitute for V3.1 codes.
 function v3LegacyCompatibility(r){
   const products={GPS:'FMS-GPS(系統平台)',冷鏈:'FMS-冷鏈(系統平台)',行車視野:'FMS-DMVR(純行車視野)',雷達:'FMS-雷達','共通平台':'','產品待確認':''};
-  const category=r.case_nature==='帳務/文件'?'帳務問題':{GPS:'GPS設備',冷鏈:'冷鏈',行車視野:'行車視野',雷達:'雷達設備'}[r.new_product]||'其他';
+  const category=['帳務/文件','商務'].includes(r.case_nature)?'帳務問題':{GPS:'GPS設備',冷鏈:'冷鏈',行車視野:'行車視野',雷達:'雷達設備'}[r.new_product]||'其他';
   const subcategory=SUBMAP[category]?.includes(r.new_subcategory)?r.new_subcategory:'其他';
   return {product:products[r.new_product]||'',category,subcategory,subcategoryNote:`V3.1 ${r.classification_code}：${r.case_nature}／${r.new_category}／${r.new_subcategory}`};
 }

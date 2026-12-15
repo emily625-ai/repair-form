@@ -374,7 +374,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <select id="filterCategory" onchange="applyFilters()"><option value="">所有類別</option><option>平台系統</option><option>MDVR</option><option>GPS設備</option><option>行車視野</option><option>雷達設備</option><option>帳務問題</option><option>冷鏈</option><option>溫度n/a</option><option>其他</option></select>
           <select id="filterWarranty" onchange="applyFilters()"><option value="">保固狀態</option><option>保固內</option><option>保固外</option></select>
           <select id="filterHandler" onchange="applyFilters()"><option value="">所有處理人</option></select>
-          <select id="filterChannel" onchange="applyFilters()"><option value="">所有管道</option><option>官方LINE</option><option>MAIL</option><option>surveycake</option><option>電話</option><option>表單</option><option>其他</option></select>
+          <select id="filterChannel" onchange="applyFilters()"><option value="">所有管道</option><option>官方LINE</option><option>MAIL</option><option>surveycake</option><option>電話</option><option>表單</option><option>系統警報</option><option>其他</option></select>
           <select id="perPageSelect" onchange="changePerPage()">
             <option value="25">25筆/頁</option>
             <option value="50" selected>50筆/頁</option>
@@ -638,7 +638,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       <div class="fg">
         <div class="fgr"><div class="flb">進線日期時間 *</div><input type="datetime-local" id="fDate" class="fi" step="1"></div>
         <div class="fgr"><div class="flb">進線管道</div>
-          <select id="fChannel" class="fi"><option>官方LINE</option><option>MAIL</option><option>surveycake</option><option>電話</option><option>表單</option><option>其他</option></select></div>
+          <select id="fChannel" class="fi"><option>官方LINE</option><option>MAIL</option><option>surveycake</option><option>電話</option><option>表單</option><option>系統警報</option><option>其他</option></select></div>
         <div class="fgr"><div class="flb">公司名稱 *</div>
           <select id="fCompany" class="fi">
             <option value="">-- 選擇客戶 --</option>
@@ -712,23 +712,24 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       <button class="btn btn-outline" id="dNotifyBtn" style="display:none" onclick="copyCloseNotice()">📋 複製結案通知</button>
       <button class="btn btn-outline" id="dCopyBtn" onclick="copyDetailRecord()">複製成新案件</button>
       <button class="btn btn-outline" id="dChildBtn" onclick="createChildCase()" style="background:rgba(124,108,255,.15);border:1px solid rgba(124,108,255,.3);color:var(--purple)">🔗 衍生子案件</button>
+      <button class="btn btn-outline" id="dReopenBtn" style="display:none">↩ 重新受理</button>
       <button class="btn btn-primary" id="dEditBtn">編輯此案件</button>
     </div>
   </div>
 </div>
 
 <script src="./客服記錄系統.config.js?v=20260922-1"></script>
-<script src="./客服記錄系統.classification-v31.js?v=20261117-project-classifications"></script>
-<script src="./客服記錄系統.classification.js?v=20261105-order-tracking"></script>
+<script src="./客服記錄系統.classification-v31.js?v=20261215-cat"></script>
+<script src="./客服記錄系統.classification.js?v=20261215-cat"></script>
 <script src="./客服記錄系統.core.js?v=20261021-lize"></script>
 <script src="./客服記錄系統.data.js?v=20261215-1"></script>
 <script src="./客服記錄系統.auth.js?v=20260725-2"></script>
 <script src="./客服記錄系統.surveycake.js?v=20261215-1"></script>
 <script src="./客服記錄系統.form.js?v=20261215-sc1"></script>
-<script src="./客服記錄系統.list.js?v=20261021-lize"></script>
+<script src="./客服記錄系統.list.js?v=20261215-cat"></script>
 <script src="./客服記錄系統.analytics.js?v=20261007-product-v1"></script>
-<script src="./客服記錄系統.app.js?v=20261118-swift-companies"></script>
-<script src="./客服記錄系統.status.js?v=20260513-1"></script>
+<script src="./客服記錄系統.app.js?v=20261215-cat"></script>
+<script src="./客服記錄系統.status.js?v=20261215-cat"></script>
 <script src="./客服記錄系統.import.js?v=20261021-lize"></script>
 <script src="./客服記錄系統.line-import.js?v=20261215-1"></script>
 <script src="./客服記錄系統.todo.js?v=20261215-1"></script>
