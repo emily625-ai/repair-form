@@ -188,6 +188,7 @@ function getElapsedDaysSince(dateValue){
 function isDispatchWarning(record){
   if(isDispatchOverdue(record)) return false;
   if(isClosedStatus(record.status) || record.handler==='客戶') return false;
+  if(record.status==='待專案交接') return false;
   const days=getElapsedDaysSince(record.date);
   return days!==null && days>5;
 }

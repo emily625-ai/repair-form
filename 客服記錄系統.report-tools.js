@@ -125,8 +125,14 @@ function getRptRecords(){
   });
 }
 
+// 2026-12-15 宗悌：「待專案交接」不要算逾期（也不算快逾期）。
+function isNoOverdueStatus(status){
+  return status==='待專案交接';
+}
+
 function isDispatchOverdue(record){
   if(record.status==='結案') return false;
+  if(isNoOverdueStatus(record.status)) return false;
   const caseDate=toDateValue(record.date);
   if(!caseDate) return false;
   if(record.handler==='客戶') return false;

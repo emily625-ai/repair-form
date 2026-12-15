@@ -72,6 +72,7 @@ function toggleOverdue(){
 
 function isOverdue(record){
   if(isClosedStatus(record.status)) return false;
+  if(record.status==='待專案交接') return false;
   const caseDate=toDateValue(record.date);
   if(!caseDate) return false;
   return (new Date()-caseDate)>7*864e5;
