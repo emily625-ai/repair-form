@@ -141,3 +141,14 @@ Rollback must not affect existing tables such as `cases` or `activity_log`.
 - 只有登入、角色 admin / cs 的人能讀（policy `line_media_select_cs`）；上傳用後端 service_role。
 - 影片、檔案先不存。存圖片失敗不影響訊息匯入。
 - SQL：`2026-12-15_line_media_bucket.sql`，還原：`2026-12-15_line_media_bucket_rollback.sql`。
+
+## 客服回覆（LINE 官方帳號後台同步，2026-12-15）
+
+LINE 的 webhook 收不到客服在官方帳號 App／後台打的回覆，所以客服回覆另外存：
+
+- `public.line_oa_chats`：官方帳號後台的對話（oa_chat_id、名稱、對應的 line_key = 1 對 1 的 sender_id 或群組的 group_id、最後同步時間）。
+- `public.line_oa_replies`：客服回覆（回覆文字、時間、回覆的那則客戶訊息、dedupe_key 防重複）。
+- 只有登入且角色是 admin／cs 的人看得到；anon 沒有權限。
+- 建立：`2026-12-15_line_oa_replies.sql`；還原：`2026-12-15_line_oa_replies_rollback.sql`（會刪掉兩張表）。
+- 同步方式：使用者要求時，由 Claude 在使用者自己的 Chrome 只讀官方帳號後台（不開有未讀標記的對話、不送出訊息），寫入後在 activity_log 記一筆 `line_oa_replies_synced`。
+- 畫面：LINE 匯入每則訊息顯示「已回 HH:MM」或「還沒回」（只在該對話同步過之後才判斷），詳細視窗顯示前後三天的對話。
