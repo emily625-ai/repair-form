@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWIFT／利澤／榮福 新分類預覽</title>
+<style>
+body{font-family:-apple-system,"PingFang TC",sans-serif;background:#f6f1f8;color:#3d3547;margin:0;padding:20px;max-width:980px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 8px}
+.note{color:#7a6f85;font-size:14px;margin:4px 0 14px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+label{font-size:13px;color:#7a6f85;display:block;margin:8px 0 4px}
+select{font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid #d8cbe4;min-width:240px;background:#fff}
+.tip{background:#f3ecfa;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.sug{margin-top:10px;font-size:14px}.sug b{color:#7c5cc4}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+th{background:#efe6f3;font-size:12px;color:#7a6f85}
+.l1{display:inline-block;padding:2px 8px;border-radius:9px;font-size:12px}
+.l1-故障{background:#fde4e4;color:#b04848}.l1-諮詢{background:#e3f1e8;color:#3f7a55}.l1-商務{background:#fff1d6;color:#a0701d}.l1-資訊待補{background:#eee;color:#666}
+.cnt{font-weight:700;color:#7c5cc4}.muted{color:#aaa}
+.pills span{display:inline-block;margin:0 8px 6px 0;padding:6px 12px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:14px}
+</style></head><body>
+<h1>SWIFT／利澤焚化爐／榮福 新分類（預覽）</h1>
+<p class="note">只看不改：這頁不連資料庫，也不會改正式網站。FMS 分類不動。第一層照「AI 專案客服報修流程 SOP」的問題分類：故障、諮詢、商務。</p>
+
+<div class="card">
+<b>試選分類</b>
+<label>專案</label><select id="pj"></select>
+<label>第一層</label><select id="l1"></select>
+<label>第二層</label><select id="l2"></select>
+<label>項目</label><select id="l3"></select>
+<div class="tip">判斷口訣：<b>現場設備沒反應</b>→硬體；<b>進不去、打不開</b>→平台；<b>進得去但結果不對</b>→軟體。<br>客戶問怎麼用、要文件→諮詢；要改規則、要報價→商務。資訊不夠先放「資訊待補」，結案前改掉。</div>
+<div class="sug" id="sug"></div>
+</div>
+
+<h2>舊案件照新分類算一次（共 <span id="total"></span> 筆）</h2>
+<div class="pills" id="pills"></div>
+
+<h2>完整對照表</h2>
+<div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>專案</th><th>第一層</th><th>第二層</th><th>項目（沿用原本名稱）</th><th>舊案件</th></tr></thead><tbody id="map"></tbody></table></div>
+
+<h2>另外兩個小改</h2>
+<div class="card" style="font-size:14px">
+<b>1. 進線管道加「系統警報」</b>：RD 系統警報立案的案件選這個，不會混在客戶報修裡。<br><br>
+<b>2. 「重新受理」</b>：客戶不同意結案時，在案件詳細視窗按「重新受理」，狀態回到「客服處理中」，不用另開新案。<br><br>
+<span class="muted">保固狀態照舊可以不填，選硬體也不擋存檔。</span>
+</div>
+
+<script>
+// [專案, 第一層, 第二層, 項目, 舊案件數]  舊案件數是 2026-12-15 資料庫統計，只有數字
+const M=[
+['利澤焚化爐','故障','硬體','攝影機異常',0],['利澤焚化爐','故障','硬體','NVR異常',0],['利澤焚化爐','故障','硬體','AI主機異常',0],['利澤焚化爐','故障','硬體','警示設備異常',0],['利澤焚化爐','故障','硬體','現場警示未動作',0],['利澤焚化爐','故障','硬體','影像無畫面',0],['利澤焚化爐','故障','硬體','設備維修安排',0],
+['利澤焚化爐','故障','軟體','系統未運作',0],['利澤焚化爐','故障','軟體','違規日誌未產生',0],['利澤焚化爐','故障','軟體','廢棄物辨識誤判',0],['利澤焚化爐','故障','軟體','安全帽辨識誤判',1],['利澤焚化爐','故障','軟體','車斗限高辨識誤判',0],['利澤焚化爐','故障','軟體','重複事件',1],['利澤焚化爐','故障','軟體','車號關聯錯誤',0],['利澤焚化爐','故障','軟體','辨識改善進度查詢',1],
+['利澤焚化爐','故障','平台','VPN連線異常',0],['利澤焚化爐','故障','平台','平台頁面無法開啟',0],['利澤焚化爐','故障','平台','平台登入失敗',0],['利澤焚化爐','故障','平台','影像未持續更新',0],
+['利澤焚化爐','諮詢','問題諮詢','VPN連線操作協助',0],['利澤焚化爐','諮詢','問題諮詢','影像查閱操作協助',0],['利澤焚化爐','諮詢','問題諮詢','事件查詢操作協助',0],['利澤焚化爐','諮詢','問題諮詢','檢查表操作協助',0],['利澤焚化爐','諮詢','問題諮詢','檢查表PDF輸出/列印協助',0],['利澤焚化爐','諮詢','問題諮詢','維修進度查詢',0],
+['利澤焚化爐','諮詢','設定異動','車籍資料新增/修改',0],['利澤焚化爐','諮詢','設定異動','車籍資料匯入協助',0],['利澤焚化爐','諮詢','設定異動','郵件通知規則設定',0],['利澤焚化爐','諮詢','設定異動','特定路別警報暫停申請',0],['利澤焚化爐','諮詢','設定異動','特定路別警報恢復申請',0],
+['利澤焚化爐','資訊待補','資訊待補','問題資訊不足',0],['利澤焚化爐','資訊待補','資訊待補','其他需求待確認',0],
+['SWIFT','故障','硬體','地磅資料未回傳',2],['SWIFT','故障','硬體','地磅數值異常',0],
+['SWIFT','故障','軟體','影像/辨識資料異常',0],['SWIFT','故障','軟體','查核結果/計算差異',0],['SWIFT','故障','軟體','資料補登/修正',1],
+['SWIFT','故障','平台','平台無法登入/連線（新增）',0],
+['SWIFT','諮詢','問題諮詢','查核分析說明',2],['SWIFT','諮詢','問題諮詢','操作協助',1],['SWIFT','諮詢','問題諮詢','問題確認/會議安排',0],
+['SWIFT','商務','需求調整','查核規則/參數調整',3],['SWIFT','商務','報價／新商機','報價/請款/文件提供',2],
+['SWIFT','資訊待補','資訊待補','問題資訊不足',0],
+['榮福','故障','軟體','重量/代碼/報表資料異常',0],['榮福','故障','軟體','文件上傳/檢核異常',4],
+['榮福','故障','平台','平台無法登入/連線',4],
+['榮福','諮詢','問題諮詢','操作協助',5],['榮福','諮詢','問題諮詢','重量/代碼/報表說明',1],
+['榮福','諮詢','資料提供','操作手冊/教材更新',1],['榮福','諮詢','資料提供','驗收文件確認',0],
+['榮福','諮詢','設定異動','測試/正式平台移轉',2],
+['榮福','商務','需求調整','申請文件/檢核項目調整',4],['榮福','商務','需求調整','資料/報表規則調整',1],
+['榮福','資訊待補','資訊待補','問題資訊不足',2]
+];
+const uniq=a=>[...new Set(a)];
+const $=id=>document.getElementById(id);
+const fill=(el,arr)=>{el.innerHTML=arr.map(v=>`<option>${v}</option>`).join('');};
+function upd(lvl){
+  const p=$('pj').value;
+  if(lvl<1) fill($('l1'),uniq(M.filter(r=>r[0]===p).map(r=>r[1])));
+  const a=$('l1').value;
+  if(lvl<2) fill($('l2'),uniq(M.filter(r=>r[0]===p&&r[1]===a).map(r=>r[2])));
+  const b=$('l2').value;
+  if(lvl<3) fill($('l3'),M.filter(r=>r[0]===p&&r[1]===a&&r[2]===b).map(r=>r[3]));
+  const s=$('sug');
+  if(a==='故障') s.innerHTML='建議狀態：<b>轉派工程師</b>（出現「ClickUp」按鈕，交給工程師判斷）。工程師判斷要到現場，再改「轉派技師」用「派工」按鈕。';
+  else if(a==='諮詢') s.innerHTML='不建議狀態：先查 NAS FAQ 回覆客戶，查不到再交 PM。';
+  else if(a==='商務') s.innerHTML='不建議狀態：照 SOP 轉業務，走訂單流程。';
+  else s.innerHTML='不建議狀態：資訊補齊後改成上面三類之一再結案。';
+}
+fill($('pj'),uniq(M.map(r=>r[0])));
+['pj','l1','l2','l3'].forEach((id,i)=>$(id).onchange=()=>upd(i));
+upd(0);
+const tot={};let all=0;M.forEach(r=>{tot[r[1]]=(tot[r[1]]||0)+r[4];all+=r[4];});
+$('total').textContent=all;
+$('pills').innerHTML=['故障','諮詢','商務','資訊待補'].map(k=>`<span><span class="l1 l1-${k}">${k}</span> <span class="cnt">${tot[k]||0}</span> 筆</span>`).join('');
+$('map').innerHTML=M.map(r=>`<tr><td>${r[0]}</td><td><span class="l1 l1-${r[1]}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]?`<span class="cnt">${r[4]}</span>`:'<span class="muted">0</span>'}</td></tr>`).join('');
+</script></body></html>
