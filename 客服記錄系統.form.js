@@ -62,6 +62,8 @@ function collectRecordFormData(){
 function buildRecordFromForm(){
   let record;
   try{record=applyV2Form(collectRecordFormData());}catch(error){alert(error.message);return null;}
+  // 2026-12-15 宗悌：在編輯畫面改成結案儲存時，結案日期空白就自動記上現在時間（跟狀態按鈕一樣）。
+  if(isClosedStatus(record.status) && !record.closeDate) record.closeDate=getLocalIsoString();
   if(!validateRecordInput(record)) return null;
   return record;
 }
