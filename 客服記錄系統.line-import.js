@@ -861,6 +861,12 @@ function findLineCompanyByPlate(rawMessage) {
 function resolveLineCompany({ senderId, groupId, rawMessage, localMapping }) {
   const groupHit = groupId ? lineSenderCompanyMap[groupId] : null;
   if (groupHit && groupHit.company) return { company: groupHit.company, basis: 'group', note: groupHit.note || '' };
+  // 群組訊息不能用「發話的人」判斷公司：同事會在很多客戶群組發言（宗悌 11/10、12/15）
+  if (groupId) {
+    const plateInGroup = findLineCompanyByPlate(rawMessage);
+    if (plateInGroup) return { company: plateInGroup.company, basis: 'plate', note: `車號 ${plateInGroup.plate}` };
+    return { company: '', basis: 'none', note: '' };
+  }
   const senderHit = senderId ? lineSenderCompanyMap[senderId] : null;
   if (senderHit && senderHit.company) {
     return { company: senderHit.company, basis: senderHit.status === 'conflict' ? 'conflict' : 'sender', note: senderHit.note || '' };
