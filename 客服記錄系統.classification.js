@@ -188,7 +188,9 @@ function applyV2Form(record){
   const changedKeys=Object.keys(V2_INPUTS).filter(k=>(v2Original?.[k]||null)!==fields[k]);
   const tupleKeys=['project_name','new_product','case_nature','new_category','new_subcategory','classification_code'];
   const tupleChanged=changedKeys.some(k=>tupleKeys.includes(k));
-  const confirm=document.getElementById('fV2Confirm').checked;
+  // 2026-12-15 宗悌：不顯示「已人工確認」勾選框。新案件或改了分類，儲存就視為確認；
+  // 只改其他欄位時沿用原分類與原確認狀態（推定案件不會因此被標成已確認）。
+  const confirm=document.getElementById('fV2Confirm').checked||!v2Original||tupleChanged;
   if(v2Original&&!tupleChanged&&!confirm){
     // Metadata edits are independent of the classification version. Patch only
     // changed fields; preserve unknown historical tracking values if unchanged.

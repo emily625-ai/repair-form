@@ -570,7 +570,7 @@ function createCaseFromLineMessage(id) {
   showLineImportAlert(
     suggestion
       ? `已依關鍵字「${suggestion.matchedKeyword}」自動帶入分類「${suggestion.category} / ${suggestion.subcategory}」，請確認是否正確。`
-      : '無法自動判斷分類，請完整選擇並人工確認 V2 分類。',
+      : '無法自動判斷分類，請完整選擇分類。',
     'info'
   );
 }
