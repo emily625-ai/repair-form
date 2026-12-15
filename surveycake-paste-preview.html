@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【預覽】SurveyCake 報修貼上</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f5fd;--surface:#fff;--surface2:#f1ebfb;--border:#e2d8f3;--accent:#8a6ad8;--accent2:#6d50b8;--milk:#f6e7d6;--milk-text:#6b4a2e;--green:#15803d;--amber:#b45309;--text:#352c48;--text2:#62577a;--text3:#8f85a6;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px}
+.page{max-width:900px;margin:0 auto;padding:24px 20px 60px}
+.flag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-bottom:8px}
+h1{font-size:24px;margin-bottom:4px}
+.sub{color:var(--text2);margin-bottom:20px}
+h2{font-size:17px;margin:22px 0 10px}
+.card{background:#fff;border:2px solid var(--border);border-radius:20px;padding:16px 18px}
+textarea{width:100%;height:160px;border:2px solid var(--border);border-radius:14px;padding:12px;font:inherit;background:var(--surface2);resize:vertical}
+.btn{border:none;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;background:#fff;border:2px solid var(--border);color:var(--text2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 3px 0 var(--accent2)}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 16px}
+.f .k{font-size:12px;color:var(--text3);font-weight:700}
+.f .v{background:var(--surface2);border-radius:10px;padding:7px 10px;min-height:38px;white-space:pre-wrap;word-break:break-word}
+.f.full{grid-column:1/-1}
+.tag{display:inline-block;background:var(--milk);color:var(--milk-text);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-left:6px}
+.msg{padding:10px 14px;border-radius:12px;margin-top:12px;display:none}
+.msg.ok{display:block;background:#ecfdf3;color:var(--green)}
+.msg.no{display:block;background:#fff7ed;color:var(--amber)}
+ul{padding-left:20px;color:var(--text2)}
+</style>
+</head>
+<body>
+<div class="page">
+  <span class="flag">預覽・不會寫入資料</span>
+  <h1>SurveyCake 報修貼上</h1>
+  <p class="sub">從 SurveyCake 後台「回覆」頁複製一整列，貼到下面。系統會拆出欄位，帶進「新增案件」表單。這頁只是試看，不會存任何資料。</p>
+
+  <div class="card">
+    <label for="paste" style="font-weight:700;color:var(--text2)">貼上一筆 SurveyCake 回覆</label>
+    <textarea id="paste" placeholder="例如：
+2026-12-01 09:00:00
+某某站
+王小明
+0912000000
+硬體異常
+ABC-1234
+定位不動"></textarea>
+    <div class="row">
+      <button class="btn btn-primary" onclick="run()">🔍 解析</button>
+      <button class="btn" onclick="clearAll()">清除</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div id="out" style="display:none">
+    <h2>帶進「新增案件」表單的樣子</h2>
+    <div class="card grid" id="fields"></div>
+    <h2>正式版會怎麼用</h2>
+    <div class="card">
+      <ul>
+        <li>放在現在的「⚡ 快速新增」裡，同一個貼上框。認得是 SurveyCake 就照這頁的方式拆，不是的話照原本 LINE 訊息的方式拆。</li>
+        <li>管道自動選 surveycake、公司選凱擘、原始產品別選 FMS-GPS(系統平台)。</li>
+        <li>V3.1 分類和處理狀態還是妳自己選，存檔前都可以改。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="./客服記錄系統.surveycake.js?v=20261215-1"></script>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function clearAll(){document.getElementById('paste').value='';document.getElementById('out').style.display='none';document.getElementById('msg').className='msg';}
+function run(){
+  const text=document.getElementById('paste').value;
+  const msg=document.getElementById('msg');
+  const r=window.SurveyCakePaste.parse(text);
+  if(!r){
+    msg.className='msg no';
+    msg.textContent='看不出是 SurveyCake 的格式（第一格要是填答時間、第四格要是電話）。正式版遇到這種情況會改用原本 LINE 訊息的解析。';
+    document.getElementById('out').style.display='none';
+    return;
+  }
+  msg.className='msg ok';
+  msg.textContent='認得是 SurveyCake 報修，已拆好欄位。';
+  const items=[
+    ['進線日期時間',r.date.replace('T',' '),'填答時間'],
+    ['進線管道',r.channel,'自動'],
+    ['公司名稱',r.company,'自動'],
+    ['車牌',r.plate||'（客戶沒填）',''],
+    ['原始產品別',r.product,'自動，可改'],
+    ['站所',r.station,'寫進描述'],
+    ['聯絡人',r.contact,'寫進描述'],
+    ['電話',r.phone,'寫進描述'],
+    ['問題類型',r.issueType,'寫進描述'],
+    ['問題詳細描述',r.description,'',true]
+  ];
+  document.getElementById('fields').innerHTML=items.map(([k,v,t,full])=>
+    `<div class="f${full?' full':''}"><div class="k">${esc(k)}${t?`<span class="tag">${esc(t)}</span>`:''}</div><div class="v">${esc(v)}</div></div>`).join('');
+  document.getElementById('out').style.display='block';
+}
+</script>
+</body>
+</html>
