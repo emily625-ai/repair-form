@@ -340,5 +340,13 @@ renderDailyTodo=function(){
 const _homeOriginalSwitchView=switchView;
 switchView=function(viewName, button){
   _homeOriginalSwitchView(viewName, button);
-  if(viewName==='home') renderHome();
+  if(viewName==='home'){ renderHome(); refreshHomeLineToday(); }
 };
+
+// 2026-12-15 宗悌：LINE 今天的對話數要會跟著更新。停在首頁時每 3 分鐘重抓一次（分頁在背景時不抓）。
+setInterval(()=>{
+  if(document.hidden) return;
+  const home=document.getElementById('view-home');
+  if(home && !home.classList.contains('active')) return;
+  refreshHomeLineToday();
+}, 3*60*1000);
