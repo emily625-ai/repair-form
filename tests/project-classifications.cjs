@@ -23,7 +23,9 @@ for (const [project, product] of [['SWIFT','AI地磅查核系統'], ['榮福','�
 assert.equal(new Set(V3_CLASSIFICATIONS.map(x=>x.code)).size, V3_CLASSIFICATIONS.length, 'codes must be unique');
 assert.equal(v3Match({project_name:'FMS',new_product:'GPS',case_nature:'故障/異常',new_category:'GPS定位/軌跡',new_subcategory:'GPS定位未更新'}).code, 'V3-0006');
 assert.equal(v3Match({project_name:'利澤焚化爐',new_product:'AI輔助垃圾檢查系統',case_nature:'諮詢',new_category:'利澤－問題諮詢',new_subcategory:'辨識改善進度查詢'}).code, V3_BY_CODE.get('V3-0244').mergedInto);
-assert.deepEqual([...v3NaturesFor('FMS')], [...V3_NATURES], 'FMS keeps its natures');
+assert.deepEqual([...v3NaturesFor('FMS')], [...V3_NATURES].filter(n=>n!=='其他/待確認'), 'FMS natures without 其他/待確認');
+assert.ok(!V3_PROJECT_PRODUCTS.FMS.includes('產品待確認'), 'FMS form has no 產品待確認');
+assert.equal(V3_CLASSIFICATIONS.filter(x=>x.project==='FMS'&&x.status==='使用中'&&x.subcategory==='問題資訊不足').length, 0, 'FMS has no active 問題資訊不足');
 for (const old of V3_CLASSIFICATIONS.filter(x=>['SWIFT','榮福','利澤焚化爐'].includes(x.project) && x.status!=='使用中')) {
   const target = V3_BY_CODE.get(old.mergedInto);
   assert.ok(target && target.status==='使用中' && target.project===old.project && target.subcategory===old.subcategory, `${old.code} must point to an active item with the same name`);

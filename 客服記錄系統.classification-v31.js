@@ -2,11 +2,14 @@
 const V3_VERSION="v3_1_2026-10";
 const V3_PROJECTS=["FMS","利澤焚化爐","宜蘭環保局","榮福","SWIFT"];
 const V3_PRODUCTS=["GPS","行車視野","冷鏈","雷達","共通平台","產品待確認"];
-const V3_PROJECT_PRODUCTS={FMS:V3_PRODUCTS,"利澤焚化爐":["AI輔助垃圾檢查系統"],SWIFT:["AI地磅查核系統"],"榮福":["廢棄物管理系統"]};
+// FMS dropped 「產品待確認」 and 「其他/待確認」 from the form on 2026-12-15 (user: 不要問題資訊不足). V3_PRODUCTS/V3_NATURES stay for filters and old data.
+const V3_FMS_PRODUCTS=V3_PRODUCTS.filter(p=>p!=="產品待確認");
+const V3_PROJECT_PRODUCTS={FMS:V3_FMS_PRODUCTS,"利澤焚化爐":["AI輔助垃圾檢查系統"],SWIFT:["AI地磅查核系統"],"榮福":["廢棄物管理系統"]};
 const V3_NATURES=["故障/異常","安裝/維修作業","資料/設定異動","帳務/文件","查詢/協助","其他/待確認"];
+const V3_FMS_NATURES=V3_NATURES.filter(n=>n!=="其他/待確認");
 // SWIFT, 利澤焚化爐 and 榮福 use their own simpler first level (2026-12-15).
 const V3_PROJECT_NATURE_LIST=["故障","諮詢","商務","資訊待補"];
-const V3_PROJECT_NATURES={"利澤焚化爐":V3_PROJECT_NATURE_LIST,SWIFT:V3_PROJECT_NATURE_LIST,"榮福":V3_PROJECT_NATURE_LIST};
+const V3_PROJECT_NATURES={FMS:V3_FMS_NATURES,"利澤焚化爐":V3_PROJECT_NATURE_LIST,SWIFT:V3_PROJECT_NATURE_LIST,"榮福":V3_PROJECT_NATURE_LIST};
 function v3NaturesFor(project){return V3_PROJECT_NATURES[project]||V3_NATURES;}
 // Rule of thumb shown in the form; the status is a suggestion only and is never set automatically.
 const V3_NATURE_GUIDE={
@@ -106,7 +109,7 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0086","product":"GPS","nature":"查詢/協助","category":"GPS－查詢/操作","subcategory":"操作協助","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0087","product":"GPS","nature":"查詢/協助","category":"GPS－查詢/操作","subcategory":"規格/API文件詢問","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0088","product":"GPS","nature":"查詢/協助","category":"GPS－查詢/操作","subcategory":"技師聯絡協助","status":"備用","mergedInto":null,"project":"FMS"}),
- Object.freeze({"code":"V3-0089","product":"GPS","nature":"其他/待確認","category":"GPS－資訊待補","subcategory":"問題資訊不足","status":"使用中","mergedInto":null,"project":"FMS"}),
+ Object.freeze({"code":"V3-0089","product":"GPS","nature":"其他/待確認","category":"GPS－資訊待補","subcategory":"問題資訊不足","status":"停用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0090","product":"行車視野","nature":"安裝/維修作業","category":"行車視野－施工/維修","subcategory":"新安裝","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0091","product":"行車視野","nature":"安裝/維修作業","category":"行車視野－施工/維修","subcategory":"拆機","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0092","product":"行車視野","nature":"安裝/維修作業","category":"行車視野－施工/維修","subcategory":"移機","status":"備用","mergedInto":null,"project":"FMS"}),
@@ -131,7 +134,7 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0111","product":"行車視野","nature":"查詢/協助","category":"行車視野－查詢/操作","subcategory":"操作協助","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0112","product":"行車視野","nature":"查詢/協助","category":"行車視野－查詢/操作","subcategory":"規格/API文件詢問","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0113","product":"行車視野","nature":"查詢/協助","category":"行車視野－查詢/操作","subcategory":"技師聯絡協助","status":"備用","mergedInto":null,"project":"FMS"}),
- Object.freeze({"code":"V3-0114","product":"行車視野","nature":"其他/待確認","category":"行車視野－資訊待補","subcategory":"問題資訊不足","status":"使用中","mergedInto":null,"project":"FMS"}),
+ Object.freeze({"code":"V3-0114","product":"行車視野","nature":"其他/待確認","category":"行車視野－資訊待補","subcategory":"問題資訊不足","status":"停用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0115","product":"冷鏈","nature":"安裝/維修作業","category":"冷鏈－施工/維修","subcategory":"新安裝","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0116","product":"冷鏈","nature":"安裝/維修作業","category":"冷鏈－施工/維修","subcategory":"拆機","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0117","product":"冷鏈","nature":"安裝/維修作業","category":"冷鏈－施工/維修","subcategory":"移機","status":"使用中","mergedInto":null,"project":"FMS"}),
@@ -156,7 +159,7 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0136","product":"冷鏈","nature":"查詢/協助","category":"冷鏈－查詢/操作","subcategory":"操作協助","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0137","product":"冷鏈","nature":"查詢/協助","category":"冷鏈－查詢/操作","subcategory":"規格/API文件詢問","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0138","product":"冷鏈","nature":"查詢/協助","category":"冷鏈－查詢/操作","subcategory":"技師聯絡協助","status":"備用","mergedInto":null,"project":"FMS"}),
- Object.freeze({"code":"V3-0139","product":"冷鏈","nature":"其他/待確認","category":"冷鏈－資訊待補","subcategory":"問題資訊不足","status":"使用中","mergedInto":null,"project":"FMS"}),
+ Object.freeze({"code":"V3-0139","product":"冷鏈","nature":"其他/待確認","category":"冷鏈－資訊待補","subcategory":"問題資訊不足","status":"停用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0140","product":"雷達","nature":"安裝/維修作業","category":"雷達－施工/維修","subcategory":"新安裝","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0141","product":"雷達","nature":"安裝/維修作業","category":"雷達－施工/維修","subcategory":"拆機","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0142","product":"雷達","nature":"安裝/維修作業","category":"雷達－施工/維修","subcategory":"移機","status":"備用","mergedInto":null,"project":"FMS"}),
@@ -181,7 +184,7 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0161","product":"雷達","nature":"查詢/協助","category":"雷達－查詢/操作","subcategory":"操作協助","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0162","product":"雷達","nature":"查詢/協助","category":"雷達－查詢/操作","subcategory":"規格/API文件詢問","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0163","product":"雷達","nature":"查詢/協助","category":"雷達－查詢/操作","subcategory":"技師聯絡協助","status":"使用中","mergedInto":null,"project":"FMS"}),
- Object.freeze({"code":"V3-0164","product":"雷達","nature":"其他/待確認","category":"雷達－資訊待補","subcategory":"問題資訊不足","status":"備用","mergedInto":null,"project":"FMS"}),
+ Object.freeze({"code":"V3-0164","product":"雷達","nature":"其他/待確認","category":"雷達－資訊待補","subcategory":"問題資訊不足","status":"停用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0165","product":"共通平台","nature":"安裝/維修作業","category":"共通平台－施工/維修","subcategory":"新安裝","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0166","product":"共通平台","nature":"安裝/維修作業","category":"共通平台－施工/維修","subcategory":"拆機","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0167","product":"共通平台","nature":"安裝/維修作業","category":"共通平台－施工/維修","subcategory":"移機","status":"備用","mergedInto":null,"project":"FMS"}),
@@ -206,7 +209,7 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0186","product":"共通平台","nature":"查詢/協助","category":"共通平台－查詢/操作","subcategory":"操作協助","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0187","product":"共通平台","nature":"查詢/協助","category":"共通平台－查詢/操作","subcategory":"規格/API文件詢問","status":"備用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0188","product":"共通平台","nature":"查詢/協助","category":"共通平台－查詢/操作","subcategory":"技師聯絡協助","status":"備用","mergedInto":null,"project":"FMS"}),
- Object.freeze({"code":"V3-0189","product":"產品待確認","nature":"其他/待確認","category":"產品待確認－資訊待補","subcategory":"問題資訊不足","status":"使用中","mergedInto":null,"project":"FMS"}),
+ Object.freeze({"code":"V3-0189","product":"產品待確認","nature":"其他/待確認","category":"產品待確認－資訊待補","subcategory":"問題資訊不足","status":"停用","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0190","product":"冷鏈","nature":"查詢/協助","category":"冷鏈－溫度探棒/校正","subcategory":"年度校正服務詢問","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0191","product":"GPS","nature":"故障/異常","category":"GPS－登入/連線","subcategory":"平台無法連線","status":"使用中","mergedInto":null,"project":"FMS"}),
  Object.freeze({"code":"V3-0192","product":"GPS","nature":"故障/異常","category":"GPS－登入/連線","subcategory":"平台無法登入","status":"使用中","mergedInto":null,"project":"FMS"}),
