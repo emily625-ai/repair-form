@@ -72,6 +72,7 @@ td.msg{max-width:420px;white-space:pre-wrap;word-break:break-word}
   <div class="rules">
     <div class="card rule"><b>🌿 自動封存</b><p>「好的」「謝謝」「收到」這類客套話，和「1400開始」這類現場作業回報。</p></div>
     <div class="card rule"><b>🔗 自動掛到進行中案件</b><p>同一個群組（或同一個人）3 天內已經連結過案件，而且案件還沒結案，後續對話就掛到那個案件。訊息裡有車號時，車號要對得上。</p></div>
+    <div class="card rule"><b>🏷️ 公司和分類</b><p>公司：照「LINE 公司對應」表，先看群組、再看發話者。專案：看這個群組以前的案件，回測約 95% 對。問題分類：跟過去案件比相似度，回測約四次對一次，所以只當建議，要妳確認。</p></div>
     <div class="card rule"><b>🙋 留給妳</b><p>像是新問題的（請問、反應、無法、申請…）、提到別台車號的、圖片，還有沒有進行中案件的對話。</p></div>
   </div>
 
@@ -84,15 +85,28 @@ td.msg{max-width:420px;white-space:pre-wrap;word-break:break-word}
 
 <script src="./客服記錄系統.data.js?v=20261215-1"></script>
 <script src="./客服記錄系統.auth.js?v=20260725-2"></script>
-<script src="./客服記錄系統.line-auto.js?v=20261215-1"></script>
+<script src="./客服記錄系統.line-auto.js?v=20261215-2"></script>
 <script>
 const DAY = 864e5;
 let previewState = null;
 let backtestFilter = 'all';
+const CASE_FIELDS='id,company,plate,status,closed_at,project_name,new_category,new_subcategory,classification_code,description,created_at';
 
 function esc(v){return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function srcOf(m){return m.group_id || m.sender_id || '';}
 function who(m){return m.group_name ? `${m.group_name}` : (m.sender_name || 'LINE 用戶');}
+function companyOf(m){const map=previewState.senderMap;return (m.group_id&&map[m.group_id])||(m.sender_id&&map[m.sender_id])||'';}
+function whoCell(m){const c=companyOf(m);return `${esc(c||'待歸戶')}<div class="muted">${esc(who(m))}</div>`;}
+function classText(c){return [c.project_name||c.project,[c.new_category||c.category,c.new_subcategory||c.subcategory].filter(Boolean).join('／')].filter(Boolean).join('｜');}
+function classCell(m,d){
+  if(d.action==='archive') return '-';
+  if(d.action==='link'){const c=previewState.cases[d.case_id];return c?`${esc(classText(c))}<div class="muted">跟著案件</div>`:'-';}
+  if(String(m.raw_message||'').trim().startsWith('{')) return '-';
+  const srcCaseIds=(previewState.bySrc[srcOf(m)]||[]).filter(h=>h.case_id&&new Date(h.received_at)<new Date(m.received_at)).map(h=>h.case_id);
+  const r=LineAuto.classify(previewState.classifier,m.raw_message,{company:companyOf(m),srcCaseIds});
+  if(!r||(!r.project&&!r.category)) return '<span class="muted">判斷不出來</span>';
+  return `${r.project?`<b>${esc(r.project)}</b>`:''}${r.category?`<div>建議：${esc([r.category,r.subcategory].filter(Boolean).join('／'))}</div>`:''}<div class="muted">${esc(r.projectBasis||'')}</div>`;
+}
 function fmtTime(t){const d=new Date(t);return d.toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}
 function msgText(m){const t=String(m.raw_message||'');return t.trim().startsWith('{')?'〔圖片／貼圖／檔案〕':t;}
 
@@ -110,7 +124,7 @@ async function fetchCases(ids){
   const out={};const list=[...ids];
   for(let i=0;i<list.length;i+=80){
     const chunk=list.slice(i,i+80).map(id=>`"${String(id).replace(/"/g,'')}"`).join(',');
-    const part=await sbFetch(`cases?select=id,company,plate,status,closed_at&id=in.(${encodeURIComponent(chunk)})`);
+    const part=await sbFetch(`cases?select=${CASE_FIELDS}&id=in.(${encodeURIComponent(chunk)})`);
     part.forEach(c=>{out[c.id]=c;});
   }
   return out;
@@ -119,7 +133,7 @@ async function fetchCases(ids){
 function caseLabel(cases,id){
   const c=cases[id];
   if(!c) return esc(id);
-  return `${esc(c.id)}<div class="muted">${esc([c.company,c.plate,c.status].filter(Boolean).join('・'))}</div>`;
+  return `${esc(c.id)}<div class="muted">${esc([c.company,c.plate,c.status].filter(Boolean).join('・'))}</div><div class="muted">${esc(classText(c))}</div>`;
 }
 
 function decisionTag(d){
@@ -132,12 +146,19 @@ async function initializeAppAfterAuth(){
   try{
     const since=new Date(Date.now()-40*DAY).toISOString();
     const msgs=await fetchAllMessages(since);
-    const caseIds=new Set(msgs.map(m=>m.case_id).filter(Boolean));
-    const cases=await fetchCases(caseIds);
+    const trainSince=new Date(Date.now()-150*DAY).toISOString();
+    const [train,mapRows]=await Promise.all([
+      sbFetch(`cases?select=${CASE_FIELDS}&classification_code=not.is.null&created_at=gte.${encodeURIComponent(trainSince)}&limit=3000`),
+      sbFetch('line_sender_company?select=sender_id,company&limit=5000')
+    ]);
+    const cases={};train.forEach(c=>{cases[c.id]=c;});
+    const missing=new Set(msgs.map(m=>m.case_id).filter(id=>id&&!cases[id]));
+    Object.assign(cases,await fetchCases(missing));
+    const senderMap={};mapRows.forEach(r=>{if(r.sender_id&&r.company) senderMap[r.sender_id]=r.company;});
     const bySrc={};
     msgs.forEach(m=>{const k=srcOf(m);(bySrc[k]=bySrc[k]||[]).push(m);});
     const historyOf=m=>(bySrc[srcOf(m)]||[]).filter(h=>h.case_id && h.id!==m.id).map(h=>({case_id:h.case_id,received_at:h.received_at}));
-    previewState={msgs,cases,historyOf};
+    previewState={msgs,cases,historyOf,bySrc,senderMap,classifier:LineAuto.buildClassifier(train)};
     renderPending();
     renderBacktest();
   }catch(e){
@@ -160,8 +181,8 @@ function renderPending(){
       <div class="tile link"><div class="n">${count('link')}</div><div class="l">自動掛案件</div></div>
       <div class="tile leave"><div class="n">${count('leave')}</div><div class="l">留給妳</div></div>
     </div>
-    <table><thead><tr><th>進線時間</th><th>群組／發話者</th><th>訊息</th><th>系統會</th><th>掛到的案件</th><th>原因</th></tr></thead><tbody>
-    ${decided.map(({m,d})=>`<tr><td>${fmtTime(m.received_at)}</td><td>${esc(who(m))}</td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td>${decisionTag(d)}</td><td>${d.case_id?caseLabel(cases,d.case_id):'-'}</td><td class="muted">${esc(d.reason)}</td></tr>`).join('')}
+    <table><thead><tr><th>進線時間</th><th>公司／發話者</th><th>訊息</th><th>系統會</th><th>專案／分類</th><th>掛到的案件</th></tr></thead><tbody>
+    ${decided.map(({m,d})=>`<tr><td>${fmtTime(m.received_at)}</td><td>${whoCell(m)}</td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td>${decisionTag(d)}<div class="muted">${esc(d.reason)}</div></td><td>${classCell(m,d)}</td><td>${d.case_id?caseLabel(cases,d.case_id):'-'}</td></tr>`).join('')}
     </tbody></table>`;
 }
 
@@ -201,8 +222,8 @@ function renderBacktest(){
     <div class="filters">
       ${[['all','全部'],['bad','跟妳不一樣'],['link','自動掛案件'],['archive','自動封存'],['leave','留給妳']].map(([k,l])=>`<button class="btn ${backtestFilter===k?'active':''}" onclick="setBacktestFilter('${k}')">${l}</button>`).join('')}
     </div>
-    ${shown.length?`<table><thead><tr><th>進線時間</th><th>群組／發話者</th><th>訊息</th><th>系統會</th><th>系統掛的案件</th><th>妳當時</th></tr></thead><tbody>
-    ${shown.slice(0,300).map(({m,d,kind})=>`<tr><td>${fmtTime(m.received_at)}</td><td>${esc(who(m))}</td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td>${kind==='bad'?'<span class="tag bad">不一樣</span> ':''}${decisionTag(d)}<div class="muted">${esc(d.reason)}</div></td><td>${d.case_id?caseLabel(cases,d.case_id):'-'}</td><td>${herAction(m)}</td></tr>`).join('')}
+    ${shown.length?`<table><thead><tr><th>進線時間</th><th>公司／發話者</th><th>訊息</th><th>系統會</th><th>專案／分類</th><th>系統掛的案件</th><th>妳當時</th></tr></thead><tbody>
+    ${shown.slice(0,300).map(({m,d,kind})=>`<tr><td>${fmtTime(m.received_at)}</td><td>${whoCell(m)}</td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td>${kind==='bad'?'<span class="tag bad">不一樣</span> ':''}${decisionTag(d)}<div class="muted">${esc(d.reason)}</div></td><td>${classCell(m,d)}</td><td>${d.case_id?caseLabel(cases,d.case_id):'-'}</td><td>${herAction(m)}</td></tr>`).join('')}
     </tbody></table>${shown.length>300?`<div class="muted" style="margin-top:6px">只列出最近 300 筆。</div>`:''}`:'<div class="card empty">這一類沒有訊息。</div>'}`;
 }
 

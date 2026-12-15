@@ -73,7 +73,74 @@
     return { action: 'link', case_id: openIds[0], reason: '同一對話 3 天內的進行中案件' };
   }
 
-  const api = { decide, platesIn, isCourtesy, isCaseOpenAt, plateKey, WINDOW_MS };
+  // ===== 分類建議：從過去案件學 =====
+  // 專案：同一個對話以前連結過的案件，最多的是哪個專案（回測約 95% 準）；沒有就看同公司的案件。
+  // 問題分類：拿訊息跟過去案件的描述比相似度（回測約 1/4 準），只當建議，要人確認。
+  function grams(text) {
+    const t = String(text || '').toLowerCase()
+      .replace(/https?:\S+/g, ' ')
+      .replace(/[\s\d.,，。、:：;；!！?？()（）\[\]「」"'@#\-－_~～\/|]+/g, ' ');
+    const out = new Set();
+    t.split(' ').forEach(w => { for (let i = 0; i < w.length - 1; i++) out.add(w.slice(i, i + 2)); });
+    return out;
+  }
+
+  function buildClassifier(cases) {
+    const df = {};
+    const examples = (cases || []).filter(c => c && c.classification_code).map(c => {
+      const g = grams(c.description);
+      g.forEach(x => { df[x] = (df[x] || 0) + 1; });
+      return { id: c.id, company: c.company || '', project: c.project_name || '', category: c.new_category || '', subcategory: c.new_subcategory || '', code: c.classification_code, g };
+    });
+    const n = examples.length;
+    const byId = {};
+    examples.forEach(e => { byId[e.id] = e; });
+    return { examples, byId, idf: x => Math.log((n + 1) / ((df[x] || 0) + 1)) };
+  }
+
+  function majority(values) {
+    const count = {};
+    values.filter(Boolean).forEach(v => { count[v] = (count[v] || 0) + 1; });
+    const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : '';
+  }
+
+  // opts: { company, srcCaseIds: [這個對話以前連結過的案件 id] }
+  function classify(classifier, text, opts) {
+    if (!classifier || !classifier.examples.length) return null;
+    const company = (opts && opts.company) || '';
+    const srcProjects = ((opts && opts.srcCaseIds) || []).map(id => classifier.byId[id] && classifier.byId[id].project);
+    let project = majority(srcProjects);
+    let projectBasis = project ? '這個群組以前的案件' : '';
+    if (!project && company) {
+      project = majority(classifier.examples.filter(e => e.company === company).map(e => e.project));
+      if (project) projectBasis = '這家公司以前的案件';
+    }
+    const pool = project ? classifier.examples.filter(e => e.project === project) : classifier.examples;
+    const q = grams(text);
+    const score = {};
+    const meta = {};
+    pool.forEach(e => {
+      let s = 0;
+      q.forEach(x => { if (e.g.has(x)) s += classifier.idf(x); });
+      if (!s) return;
+      if (company && e.company === company) s *= 1.6;
+      score[e.code] = (score[e.code] || 0) + s * s;
+      meta[e.code] = e;
+    });
+    const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
+    const hit = best ? meta[best[0]] : null;
+    if (!project && hit) { project = hit.project; projectBasis = '相似的舊案件'; }
+    return {
+      project,
+      projectBasis,
+      category: hit ? hit.category : '',
+      subcategory: hit ? hit.subcategory : '',
+      code: hit ? hit.code : ''
+    };
+  }
+
+  const api = { decide, platesIn, isCourtesy, isCaseOpenAt, plateKey, WINDOW_MS, buildClassifier, classify };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.LineAuto = api;
 })(typeof window !== 'undefined' ? window : globalThis);
