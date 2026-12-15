@@ -7,7 +7,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/themes/dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/zh-tw.js"></script>
 <style>
@@ -236,13 +235,56 @@ textarea.fi{resize:vertical;min-height:68px;}
 #view-analytics .badge-待派工{color:var(--yellow);}
 #view-analytics .badge-待客戶確認{color:#075985;}
 #view-analytics .bf{color:#172033;}
+
+/* ===== 首頁：左側選單 + 首頁儀表板 (工作台 v2 版型) ===== */
+.app.app-shell{flex-direction:row;}
+.sidenav{width:196px;flex-shrink:0;background:rgba(40,48,67,.97);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;padding:18px 12px;overflow-y:auto;}
+.sidenav-logo{font-size:19px;font-weight:700;color:var(--accent);letter-spacing:1px;padding:0 8px 4px;white-space:nowrap;}
+.sidenav-sub{font-size:12px;color:var(--text3);padding:0 8px 14px;}
+.sidenav .tab-btn{text-align:left;width:100%;padding:10px 12px;}
+.sidenav .nav-home{order:-1;}
+.sidenav-section{order:10;margin-top:14px;padding:0 12px;font-size:12px;color:var(--text3);}
+.sidenav-later{order:11;padding:7px 12px;font-size:14px;color:var(--text3);opacity:.6;cursor:default;}
+.sidenav-logo,.sidenav-sub{order:-2;}
+.preview-flag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#1d2331;background:var(--yellow);}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;}
+body:has(#view-home.active) #dailyTodo{display:none!important;}
+.home-shell{flex:1;overflow-y:auto;padding:22px 26px;}
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.home-title{font-size:22px;font-weight:800;}
+.home-date{font-size:13px;color:var(--text3);margin-top:2px;}
+.home-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px;}
+.home-card{text-align:left;font-family:inherit;color:var(--text);background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:border-color .2s,transform .1s;}
+.home-card:hover{border-color:var(--accent);}
+.home-card:active{transform:scale(.98);}
+.hc-label{font-size:14px;color:var(--text2);font-weight:600;}
+.hc-value{font-size:34px;font-weight:800;line-height:1.15;margin-top:6px;}
+.hc-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+.home-card.tone-danger{border-color:rgba(248,113,113,.45);}
+.home-card.tone-danger .hc-value{color:var(--red);}
+.home-card.tone-warn .hc-value{color:var(--yellow);}
+.home-card.tone-accent .hc-value{color:var(--accent);}
+.home-panel{background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.home-panel-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);}
+.home-panel-title{font-size:16px;font-weight:800;}
+.home-panel-info{font-size:13px;color:var(--text3);}
+.home-panel table td{padding:9px 14px;}
+.home-row{cursor:pointer;}
+.home-issue{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.home-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;}
+.home-tag.tone-danger{background:rgba(248,113,113,.15);color:var(--red);}
+.home-tag.tone-warn{background:rgba(251,191,36,.15);color:var(--yellow);}
+.home-tag.tone-accent{background:rgba(125,162,255,.15);color:var(--accent2);}
+@media (max-width:1100px){.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
+<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-2">
 </head>
 <body class="auth-locked">
 
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <div class="auth-title">客服案件管理系統</div>
+    <div class="auth-title">🫖 客服案件管理系統</div>
     <div class="auth-sub">請使用客服帳號登入。</div>
     <form class="auth-form" id="authForm">
       <div class="fgr">
@@ -259,15 +301,22 @@ textarea.fi{resize:vertical;min-height:68px;}
   </div>
 </div>
 
-<div class="app">
+<div class="app app-shell">
+  <nav class="sidenav">
+    <div class="sidenav-logo">🫖 客服案件管理系統</div>
+    <div class="sidenav-sub">客服工作台</div>
+    <button class="tab-btn" data-view="records" onclick="switchView('records',this)">📋 案件列表</button>
+    <button class="tab-btn" data-view="analytics" onclick="switchView('analytics',this)">📊 分析報表</button>
+    <button class="tab-btn" data-view="line-import" onclick="switchView('line-import',this)">💬 LINE 匯入</button>
+    <button class="tab-btn nav-home active" data-view="home" onclick="switchView('home',this)">🏠 首頁</button>
+    <div class="sidenav-section">之後再做</div>
+    <div class="sidenav-later">📚 知識庫</div>
+    <div class="sidenav-later">🔔 通知</div>
+  </nav>
+  <div class="main-col">
   <div class="topbar">
-    <div class="topbar-logo">⚡ 客服案件管理系統</div>
     <div style="font-size:12px;color:var(--text3)">共 <span id="totalCount">0</span> 筆<span id="caseLimitNotice" style="display:none;color:var(--orange);margin-left:6px" title="系統一次最多載入 1000 筆最新案件，較舊案件與部分統計可能未納入。">⚠ 已達載入上限</span></div>
-    <div class="topbar-tabs">
-      <button class="tab-btn active" onclick="switchView('records',this)">📋 案件列表</button>
-      <button class="tab-btn" onclick="switchView('analytics',this)">📊 分析報表</button>
-      <button class="tab-btn" onclick="switchView('line-import',this)">💬 LINE 匯入</button>
-    </div>
+    <div style="margin-left:auto"></div>
     <div class="auth-user" id="authUserLabel"></div>
     <button class="btn btn-outline btn-sm" onclick="logout()">登出</button>
   </div>
@@ -275,7 +324,45 @@ textarea.fi{resize:vertical;min-height:68px;}
   <div id="dailyTodo" style="display:none;background:linear-gradient(135deg,#1e2235,#22263a);border-bottom:1px solid var(--border);padding:10px 20px">
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap" id="todoItems"></div>
 </div>
-<div class="view active" id="view-records">
+<div class="view active" id="view-home">
+  <div class="home-shell">
+    <div class="home-head">
+      <div>
+        <div class="home-title" id="homeTitle">早安呀 ☀️ 今天要處理的事</div>
+        <div class="home-date" id="homeDate"></div>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-outline btn-sm" onclick="loadRecords()">↻ 重新整理</button>
+        <button class="btn btn-outline btn-sm" onclick="openQuickForm()">⚡ 快速新增</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewForm()">＋ 新增案件</button>
+      </div>
+    </div>
+    <div class="home-projects" id="homeProjects"></div>
+    <div class="home-group-title">今天</div>
+    <div class="home-cards" id="homeCardsToday"></div>
+    <div class="home-group-title">未結案卡在誰那裡</div>
+    <div class="home-cards" id="homeCardsHolder"></div>
+    <div class="home-two">
+      <div class="home-panel">
+        <div class="home-panel-head">
+          <div class="home-panel-title">✨ 今天要處理</div>
+          <div class="home-panel-info" id="homeTodayInfo"></div>
+        </div>
+        <div style="overflow-x:auto"><table><tbody id="homeTodayBody"></tbody></table></div>
+        <div id="homeTodayEmpty" class="es" style="display:none">今天還沒有新案件或 LINE 訊息</div>
+      </div>
+      <div class="home-panel">
+        <div class="home-panel-head">
+          <div class="home-panel-title">🐢 要追的舊案</div>
+          <div class="home-panel-info" id="homeOldInfo"></div>
+        </div>
+        <div style="overflow-x:auto"><table><tbody id="homeOldBody"></tbody></table></div>
+        <div id="homeOldEmpty" class="es" style="display:none">沒有超過 7 天的未結案 🎉</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="view" id="view-records">
     <div class="toolbar">
       <div class="toolbar-row">
         <div class="toolbar-primary-filters">
@@ -454,6 +541,7 @@ textarea.fi{resize:vertical;min-height:68px;}
     </div>
   </div>
 
+  </div><!-- end .main-col -->
 </div><!-- end .app: keep all switchable views inside the viewport shell -->
 
 <!-- LINE Message Detail Modal -->
@@ -643,6 +731,7 @@ textarea.fi{resize:vertical;min-height:68px;}
 <script src="./客服記錄系統.import.js?v=20261021-lize"></script>
 <script src="./客服記錄系統.line-import.js?v=20261215-1"></script>
 <script src="./客服記錄系統.todo.js?v=20261215-1"></script>
+<script src="./客服記錄系統.home.js?v=20261215-1"></script>
 <script src="./客服記錄系統.batch.js?v=20260513-1"></script>
 <script src="./客服記錄系統.actions.js?v=20260725-3"></script>
 <script src="./客服記錄系統.report-tools.js?v=20260928-v2"></script>
