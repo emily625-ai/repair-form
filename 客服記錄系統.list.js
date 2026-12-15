@@ -209,6 +209,7 @@ function renderRecordRow(record, recordIndex, query){
     <td><div class="row-actions">
       <button class="btn btn-outline btn-sm" onclick="showDetail(${recordIndex})">詳細</button>
       <button class="btn btn-outline btn-sm" onclick="openEdit(${recordIndex})">編輯</button>
+      ${typeof getClickupUrl==='function' && getClickupUrl(record) ? '<button class="btn btn-outline btn-sm" title="開啟 ClickUp 清單並複製案件摘要" onclick="openClickupFromList('+recordIndex+')">ClickUp</button>' : ''}
       ${typeof isAdminUser==='function' && isAdminUser() ? '<button class="btn btn-sm" style="background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:var(--red)" onclick="deleteRecord('+recordIndex+')">刪除</button>' : ''}
     </div></td>
   </tr>`;
@@ -374,6 +375,12 @@ function showDetail(idx){
   const notifyBtn = document.getElementById('dNotifyBtn');
   notifyBtn.style.display = r.status==='結案' ? '' : 'none';
   notifyBtn._record = r;
+  const clickupBtn = document.getElementById('dClickupBtn');
+  if(clickupBtn){
+    const hasClickup = typeof getClickupUrl==='function' && !!getClickupUrl(r);
+    clickupBtn.style.display = hasClickup ? '' : 'none';
+    clickupBtn.onclick = ()=>openClickup(r);
+  }
   document.getElementById('detailModal').classList.add('open');
 }
 
