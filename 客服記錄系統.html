@@ -278,7 +278,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 @media (max-width:1100px){.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
-<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-2">
+<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-3">
 </head>
 <body class="auth-locked">
 
@@ -522,6 +522,11 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
                   <option value="review">待看</option>
                   <option value="archive">建議封存</option>
                 </select>
+                <select id="lineReplyFilter" onchange="renderLinePendingMessages()" style="width:auto">
+                  <option value="all">回覆：全部</option>
+                  <option value="waiting">只看還沒回</option>
+                  <option value="replied">只看已回</option>
+                </select>
                 <button class="btn btn-outline btn-sm" onclick="refreshLineImportPendingRows()">重新整理 LINE 訊息</button>
                 <button class="btn btn-outline btn-sm" onclick="archiveSuggestedLineMessages()">封存全部「建議封存」</button>
               </div>
@@ -734,7 +739,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.app.js?v=20261215-cat"></script>
 <script src="./客服記錄系統.status.js?v=20261215-cat"></script>
 <script src="./客服記錄系統.import.js?v=20261021-lize"></script>
-<script src="./客服記錄系統.line-import.js?v=20261215-2"></script>
+<script src="./客服記錄系統.line-import.js?v=20261215-3"></script>
 <script src="./客服記錄系統.todo.js?v=20261215-1"></script>
 <script src="./客服記錄系統.home.js?v=20261215-1"></script>
 <script src="./客服記錄系統.batch.js?v=20260513-1"></script>

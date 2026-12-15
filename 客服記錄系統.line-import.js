@@ -88,6 +88,7 @@ async function refreshLineImportPendingRows(options = {}) {
   try {
     lineImportStatusFilter = getLineImportStatusFilter();
     await loadLineSenderCompanyMap();
+    await loadLineOaReplyData();
     const rows = await loadLineMessageRecords(lineImportStatusFilter);
     lineImportPendingRows = Array.isArray(rows) ? rows.map(mapLineMessageRecordToUiRow) : [];
     lineImportStorageMode = 'remote';
@@ -124,8 +125,11 @@ function mapLineMessageRecordToUiRow(row) {
   const displayMessage = formatLineMessagePreview(rawMessage);
   const senderId = row.sender_id || '';
   const groupId = row.group_id || '';
-  const groupName = String(row.group_name || '').trim();
-  const originalSenderName = normalizeLineSenderName(row.sender_name);
+  const lineKey = groupId || senderId;
+  const oaChat = lineOaChatsByKey.get(lineKey);
+  const groupName = String(row.group_name || '').trim() || (groupId && oaChat ? oaChat.chat_name : '');
+  let originalSenderName = normalizeLineSenderName(row.sender_name);
+  if (!groupId && oaChat?.chat_name && /^LINE (用戶|群組)$/.test(originalSenderName)) originalSenderName = oaChat.chat_name;
   const mappedSender = getLineSenderMapping(senderId);
   const companyInfo = resolveLineCompany({ senderId, groupId, rawMessage, localMapping: mappedSender });
   const displaySender = mappedSender?.contact ? `${originalSenderName}（${mappedSender.contact}）` : originalSenderName;
@@ -136,6 +140,7 @@ function mapLineMessageRecordToUiRow(row) {
     original_sender_name: originalSenderName,
     sender_id: senderId,
     group_id: groupId,
+    line_key: lineKey,
     group_name: groupName,
     mapped_company: companyInfo.company,
     company_basis: companyInfo.basis,
@@ -146,6 +151,7 @@ function mapLineMessageRecordToUiRow(row) {
     original_raw_message: rawMessage,
     normalized_message: row.normalized_message || normalizeLineMessageText(displayMessage),
     received_at: normalizeStoredDateTime(row.received_at),
+    received_at_raw: row.received_at || '',
     status: row.status || 'pending',
     case_id: row.case_id || '',
     duplicate_hash: row.duplicate_hash || '',
@@ -215,9 +221,10 @@ function renderLinePendingMessages() {
   setText('linePendingListTitle', getLineImportStatusLabel(lineImportStatusFilter));
   if (!tbody) return;
   const suggestFilter = getLineSuggestFilter();
-  const visibleRows = suggestFilter === 'all'
-    ? lineImportPendingRows
-    : lineImportPendingRows.filter(row => row.suggestion === suggestFilter);
+  const replyFilter = getLineReplyFilter();
+  const visibleRows = lineImportPendingRows
+    .filter(row => suggestFilter === 'all' || row.suggestion === suggestFilter)
+    .filter(row => replyFilter === 'all' || getLineReplyState(row).state === replyFilter);
   if (!visibleRows.length) {
     tbody.innerHTML = '';
     if (empty) empty.style.display = 'block';
@@ -242,7 +249,7 @@ function buildLineImportRow(row) {
       <td>${buildLineImageThumb(row) || escapeHtml(messagePreview)}</td>
       <td>${buildLineSuggestBadge(row.suggestion)}</td>
       <td>${escapeHtml(row.received_at || '-')}</td>
-      <td>${buildLineStatusBadge(row.status)}</td>
+      <td>${buildLineStatusBadge(row.status)}${buildLineReplyBadge(row)}</td>
       <td>${buildLineWarningBadge(row.duplicate_warning)}</td>
       <td>${actions}</td>
     </tr>
@@ -334,12 +341,15 @@ function openLineMessageDetail(id) {
       <div class="dst">訊息內容</div>
       <div class="line-detail-message">${escapeHtml(row.raw_message || '-')}</div>
       ${getLineImageMessageId(row) ? `<div style="margin:8px 0 14px">${buildLineImageThumb(row, 'large')}</div>` : ''}
+      <div class="dst">對話（客戶訊息＋客服回覆）</div>
+      <div id="lineDetailConversation" class="line-conv"><div class="line-conv-empty">讀取中...</div></div>
       <div class="dst">搜尋用文字</div>
       <div class="line-detail-message">${escapeHtml(row.normalized_message || '-')}</div>
     `;
   }
 
   if (body) loadLineImageThumbs(body);
+  if (body) renderLineConversation(row);
   const modal = document.getElementById('lineDetailModal');
   if (modal) modal.classList.add('open');
 }
@@ -977,4 +987,127 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+
+// ===== 客服回覆（從 LINE 官方帳號後台同步進來，只有登入的人看得到）=====
+let lineOaChatsByKey = new Map();
+let lineOaRepliesByKey = new Map();
+
+async function loadLineOaReplyData() {
+  if (typeof sbFetch !== 'function') return;
+  try {
+    const [chats, replies] = await Promise.all([
+      sbFetch('line_oa_chats?select=oa_chat_id,chat_type,chat_name,line_key,last_synced_at'),
+      sbFetch('line_oa_replies?select=id,line_key,reply_text,replied_at,reply_to_message_id&order=replied_at.asc&limit=2000')
+    ]);
+    lineOaChatsByKey = new Map();
+    (chats || []).forEach(chat => { if (chat.line_key) lineOaChatsByKey.set(chat.line_key, chat); });
+    lineOaRepliesByKey = new Map();
+    (replies || []).forEach(reply => {
+      if (!reply.line_key) return;
+      if (!lineOaRepliesByKey.has(reply.line_key)) lineOaRepliesByKey.set(reply.line_key, []);
+      lineOaRepliesByKey.get(reply.line_key).push(reply);
+    });
+  } catch (error) {
+    console.warn('LINE OA replies load failed:', error);
+  }
+}
+
+function lineTimeMs(value) {
+  const ms = Date.parse(value || '');
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function getLineRowReceivedMs(row) {
+  return lineTimeMs(row.received_at_raw);
+}
+
+// state: replied（已回）/ waiting（還沒回）/ unknown（還沒同步過，不顯示）
+function getLineReplyState(row) {
+  const key = row.line_key;
+  if (!key) return { state: 'unknown' };
+  const receivedMs = getLineRowReceivedMs(row);
+  const replies = lineOaRepliesByKey.get(key) || [];
+  const direct = row.id ? replies.find(reply => reply.reply_to_message_id && reply.reply_to_message_id === row.id) : null;
+  if (direct) return { state: 'replied', reply: direct };
+  if (receivedMs != null) {
+    const later = replies.find(reply => (lineTimeMs(reply.replied_at) ?? 0) >= receivedMs);
+    if (later) return { state: 'replied', reply: later };
+  }
+  const chat = lineOaChatsByKey.get(key);
+  const syncedMs = lineTimeMs(chat?.last_synced_at);
+  if (chat && syncedMs != null && receivedMs != null && syncedMs >= receivedMs) return { state: 'waiting' };
+  return { state: 'unknown' };
+}
+
+function formatLineClock(value) {
+  const ms = lineTimeMs(value);
+  if (ms == null) return '';
+  const d = new Date(ms);
+  const today = new Date();
+  const hm = d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Taipei' });
+  if (d.toDateString() === today.toDateString()) return hm;
+  return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
+
+function buildLineReplyBadge(row) {
+  const info = getLineReplyState(row);
+  if (info.state === 'replied') {
+    return `<div class="line-reply-badge line-reply-done" title="${escapeHtml(info.reply.reply_text || '')}">已回 ${escapeHtml(formatLineClock(info.reply.replied_at))}</div>`;
+  }
+  if (info.state === 'waiting' && (row.status === 'pending' || row.status === 'error')) {
+    return '<div class="line-reply-badge line-reply-wait">還沒回</div>';
+  }
+  return '';
+}
+
+function getLineReplyFilter() {
+  const select = document.getElementById('lineReplyFilter');
+  return select ? select.value || 'all' : 'all';
+}
+
+async function renderLineConversation(row) {
+  const box = document.getElementById('lineDetailConversation');
+  if (!box) return;
+  const key = row.line_key;
+  if (!key || typeof sbFetch !== 'function') {
+    box.innerHTML = '<div class="line-conv-empty">沒有對話資料。</div>';
+    return;
+  }
+  try {
+    const receivedMs = getLineRowReceivedMs(row) ?? Date.now();
+    const from = new Date(receivedMs - 3 * 86400000).toISOString();
+    const to = new Date(receivedMs + 3 * 86400000).toISOString();
+    const keyFilter = row.group_id
+      ? `group_id=eq.${encodeURIComponent(key)}`
+      : `sender_id=eq.${encodeURIComponent(key)}&group_id=is.null`;
+    const msgs = await sbFetch(`line_messages?select=id,sender_name,raw_message,received_at&${keyFilter}&received_at=gte.${encodeURIComponent(from)}&received_at=lte.${encodeURIComponent(to)}&order=received_at.asc&limit=200`);
+    const items = (msgs || []).map(msg => ({
+      who: 'customer', id: msg.id, at: msg.received_at,
+      text: formatLineMessagePreview(msg.raw_message || '')
+    }));
+    (lineOaRepliesByKey.get(key) || []).forEach(reply => {
+      const ms = lineTimeMs(reply.replied_at);
+      if (ms != null && ms >= receivedMs - 3 * 86400000 && ms <= receivedMs + 3 * 86400000) {
+        items.push({ who: 'oa', at: reply.replied_at, text: reply.reply_text });
+      }
+    });
+    items.sort((a, b) => (lineTimeMs(a.at) ?? 0) - (lineTimeMs(b.at) ?? 0));
+    if (!items.length) {
+      box.innerHTML = '<div class="line-conv-empty">沒有對話資料。</div>';
+      return;
+    }
+    const synced = lineOaChatsByKey.get(key);
+    box.innerHTML = items.map(item => `
+      <div class="line-conv-item ${item.who === 'oa' ? 'line-conv-oa' : ''} ${item.id === row.id ? 'line-conv-current' : ''}">
+        <div class="line-conv-meta">${item.who === 'oa' ? '客服回覆' : '客戶'} · ${escapeHtml(formatLineClock(item.at))}</div>
+        <div class="line-conv-text">${escapeHtml(item.text || '-')}</div>
+      </div>`).join('') +
+      `<div class="line-conv-empty">${synced ? `客服回覆同步到 ${escapeHtml(formatLineClock(synced.last_synced_at))}` : '這個對話的客服回覆還沒同步過'}</div>`;
+    const current = box.querySelector('.line-conv-current');
+    if (current) current.scrollIntoView({ block: 'nearest' });
+  } catch (error) {
+    box.innerHTML = `<div class="line-conv-empty">對話讀取失敗：${escapeHtml(error.message || String(error))}</div>`;
+  }
 }
