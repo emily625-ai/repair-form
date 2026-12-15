@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>【預覽】LINE 自動掛案件</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f5fd;--surface:#fff;--surface2:#f1ebfb;--border:#e2d8f3;--accent:#8a6ad8;--accent2:#6d50b8;--milk:#f6e7d6;--milk-text:#6b4a2e;--green:#15803d;--amber:#b45309;--red:#dc2626;--text:#352c48;--text2:#62577a;--text3:#8f85a6;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px}
+.auth-gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+body.auth-locked .auth-gate{display:flex}
+body.auth-locked .page{display:none}
+.auth-card{width:min(420px,100%);background:#fff;border:2px solid var(--border);border-radius:24px;padding:26px;box-shadow:0 12px 40px rgba(138,106,216,.15)}
+.auth-title{font-size:22px;font-weight:700;color:var(--accent);margin-bottom:14px}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.fi{width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:14px;font:inherit}
+.auth-message{display:none;padding:8px 12px;border-radius:10px;background:var(--surface2);font-size:14px}
+.auth-message[data-type="error"]{color:#b91c1c;background:#fff0f2}
+.btn{border:none;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;background:#fff;border:2px solid var(--border);color:var(--text2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 3px 0 var(--accent2)}
+.btn.active{background:var(--milk);color:var(--milk-text);border-color:var(--milk)}
+.page{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+.flag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-bottom:8px}
+h1{font-size:24px;margin-bottom:4px}
+.sub{color:var(--text2);margin-bottom:20px}
+h2{font-size:18px;margin:28px 0 10px}
+.card{background:#fff;border:2px solid var(--border);border-radius:20px;padding:16px 18px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.rule b{display:block;margin-bottom:2px}
+.rule p{color:var(--text2);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:#fff;border:2px solid var(--border);border-radius:18px;padding:12px 16px}
+.tile .n{font-size:28px;font-weight:700}
+.tile .l{color:var(--text2);font-size:14px}
+.tile.ok .n{color:var(--green)}.tile.link .n{color:var(--accent)}.tile.leave .n{color:var(--text3)}.tile.bad .n{color:var(--red)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+th{background:var(--surface2);text-align:left;padding:8px 10px;font-size:13px;color:var(--text2);white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--border);vertical-align:top;font-size:14px}
+td.msg{max-width:420px;white-space:pre-wrap;word-break:break-word}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.archive{background:#eef8f1;color:var(--green)}
+.tag.link{background:#efe8fc;color:var(--accent2)}
+.tag.leave{background:#f3f1f6;color:var(--text2)}
+.tag.bad{background:#fff0f2;color:var(--red)}
+.muted{color:var(--text3);font-size:13px}
+.loading{padding:30px;text-align:center;color:var(--text2)}
+.empty{padding:16px;color:var(--text2)}
+</style>
+<style>
+.tabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.badge-new{display:inline-block;background:#ff8fa3;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
+.tag.auto{background:#fff4e0;color:#b45309}
+.grid2{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.3fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.case-item{background:#fff;border:2px solid var(--border);border-radius:16px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.case-item.sel{border-color:var(--accent);box-shadow:0 3px 0 var(--accent2)}
+.case-item .t{font-weight:700}
+.detail{background:#fff;border:2px solid var(--border);border-radius:20px;padding:16px 18px;position:sticky;top:12px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:14px;margin:8px 0 12px}
+.kv div:nth-child(odd){color:var(--text3)}
+.chat{border-top:2px dashed var(--border);padding-top:10px}
+.bubble{background:var(--surface2);border-radius:14px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+.bubble.auto{background:#fff8ec;border:2px solid #f6d9a8}
+.bubble .meta{font-size:12px;color:var(--text3);margin-bottom:2px}
+.note{background:#fff8ec;border:2px solid #f6d9a8;border-radius:14px;padding:8px 12px;font-size:14px;color:#7a4a12;margin:8px 0}
+</style>
+</head>
+<body class="auth-locked">
+
+<div class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-title">🫖 LINE 自動掛案件預覽</div>
+    <form class="auth-form" id="authForm">
+      <input type="email" id="authEmail" class="fi" autocomplete="username" placeholder="Email">
+      <input type="password" id="authPassword" class="fi" autocomplete="current-password" placeholder="密碼">
+      <div class="auth-message" id="authMessage"></div>
+      <button class="btn btn-primary" id="authLoginBtn" type="submit">登入</button>
+    </form>
+  </div>
+</div>
+
+<div class="page">
+  <span class="flag">預覽：只看不改，按鈕不會存任何資料</span>
+  <h1>LINE 自動掛案件</h1>
+  <div class="sub">用最近 7 天的真實訊息模擬：如果這個功能已經開著，畫面會長這樣。</div>
+
+  <h2>① LINE 匯入：多一個「自動處理」</h2>
+  <div class="tabs" id="lineTabs"></div>
+  <div id="lineBox" class="loading">讀取中…</div>
+
+  <h2>② 案件：有自動掛進來的訊息就亮「新回覆」</h2>
+  <div class="sub" style="margin-bottom:8px">點左邊的案件，右邊是案件詳細，最下面多一塊「LINE 對話」。按「已看過」，「新回覆」就消失。</div>
+  <div class="grid2">
+    <div id="caseList" class="loading">讀取中…</div>
+    <div id="caseDetail" class="detail"><div class="empty">點左邊的案件看詳細。</div></div>
+  </div>
+</div>
+
+<script src="./客服記錄系統.data.js?v=20261215-1"></script>
+<script src="./客服記錄系統.auth.js?v=20260725-2"></script>
+<script src="./客服記錄系統.line-auto.js?v=20261215-3"></script>
+<script>
+const DAY=864e5;
+const CASE_FIELDS='id,company,plate,status,closed_at,project_name,new_category,new_subcategory,classification_code,description,created_at';
+let S=null;let lineTab='auto';let selCase=null;
+function esc(v){return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function srcOf(m){return m.group_id||m.sender_id||'';}
+function fmtTime(t){return new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}
+function msgText(m){const t=String(m.raw_message||'');return t.trim().startsWith('{')?'〔圖片／貼圖／檔案〕':t;}
+function who(m){return m.group_name||m.sender_name||'LINE 用戶';}
+function companyOf(m){return (m.group_id&&S.senderMap[m.group_id])||(m.sender_id&&S.senderMap[m.sender_id])||S.caseCompanyBySrc[srcOf(m)]||'待歸戶';}
+function classText(c){return [c.project_name,[c.new_category,c.new_subcategory].filter(Boolean).join('／')].filter(Boolean).join('｜');}
+
+async function fetchAll(path){const rows=[];for(let o=0;o<20000;o+=1000){const p=await sbFetch(`${path}&limit=1000&offset=${o}`);rows.push(...p);if(p.length<1000)break;}return rows;}
+async function fetchCases(ids){const out={};const list=[...ids];for(let i=0;i<list.length;i+=80){const chunk=list.slice(i,i+80).map(id=>`"${String(id).replace(/"/g,'')}"`).join(',');(await sbFetch(`cases?select=${CASE_FIELDS}&id=in.(${encodeURIComponent(chunk)})`)).forEach(c=>{out[c.id]=c;});}return out;}
+
+async function initializeAppAfterAuth(){
+  try{
+    const since=new Date(Date.now()-30*DAY).toISOString();
+    const [msgs,mapRows]=await Promise.all([
+      fetchAll(`line_messages?select=id,sender_name,sender_id,group_id,group_name,raw_message,received_at,status,case_id&received_at=gte.${encodeURIComponent(since)}&order=received_at.asc`),
+      sbFetch('line_sender_company?select=sender_id,company&limit=5000')
+    ]);
+    const cases=await fetchCases(new Set(msgs.map(m=>m.case_id).filter(Boolean)));
+    const senderMap={};mapRows.forEach(r=>{if(r.sender_id&&r.company)senderMap[r.sender_id]=r.company;});
+    const caseCompanyBySrc={};msgs.filter(m=>m.case_id).forEach(m=>{const c=cases[m.case_id];if(c&&c.company)caseCompanyBySrc[srcOf(m)]=c.company;});
+    const bySrc={};msgs.forEach(m=>{(bySrc[srcOf(m)]=bySrc[srcOf(m)]||[]).push(m);});
+    const historyOf=m=>(bySrc[srcOf(m)]||[]).filter(h=>h.case_id&&h.id!==m.id).map(h=>({case_id:h.case_id,received_at:h.received_at}));
+    // 模擬：最近 7 天妳還沒連結案件的訊息（待看＋妳封存的），套規則
+    const cut=Date.now()-7*DAY;
+    const sim=msgs.filter(m=>new Date(m.received_at).getTime()>=cut && !m.case_id && (m.status==='pending'||m.status==='archived'))
+      .map(m=>({m,d:LineAuto.decide(m,historyOf(m),cases),undone:false,seen:false}));
+    S={msgs,cases,senderMap,caseCompanyBySrc,sim};
+    renderLine();renderCases();
+  }catch(e){
+    document.getElementById('lineBox').innerHTML=`<div class="empty">讀取失敗：${esc(e.message)}</div>`;
+    document.getElementById('caseList').innerHTML='';
+  }
+}
+
+function autoRows(){return S.sim.filter(x=>x.d.action==='link'&&!x.undone);}
+function pendingRows(){return S.sim.filter(x=>x.m.status==='pending'&&(x.d.action!=='link'||x.undone));}
+
+function renderLine(){
+  const tabs=[['pending',`待看（${pendingRows().length}）`],['auto',`自動處理（${autoRows().length}）`]];
+  document.getElementById('lineTabs').innerHTML=tabs.map(([k,l])=>`<button class="btn ${lineTab===k?'active':''}" onclick="lineTab='${k}';renderLine()">${l}</button>`).join('');
+  const box=document.getElementById('lineBox');box.className='';
+  const rows=(lineTab==='auto'?autoRows():pendingRows()).slice().reverse();
+  if(!rows.length){box.innerHTML='<div class="card empty">這裡沒有訊息。</div>';return;}
+  box.innerHTML=`<table><thead><tr><th>進線時間</th><th>公司／發話者</th><th>訊息</th><th>${lineTab==='auto'?'掛到的案件':'狀態'}</th><th></th></tr></thead><tbody>
+  ${rows.map(x=>{const i=S.sim.indexOf(x);const m=x.m;
+    if(lineTab==='auto'){const c=S.cases[x.d.case_id]||{};
+      return `<tr><td>${fmtTime(m.received_at)}</td><td>${esc(companyOf(m))}<div class="muted">${esc(who(m))}</div></td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td><span class="tag auto">自動</span> <a href="#" onclick="pickCase('${esc(x.d.case_id)}');return false">${esc(x.d.case_id)}</a><div class="muted">${esc([c.company,c.status].filter(Boolean).join('・'))}</div><div class="muted">${esc(x.d.reason)}</div></td><td><button class="btn" onclick="undo(${i})">改回</button></td></tr>`;}
+    return `<tr><td>${fmtTime(m.received_at)}</td><td>${esc(companyOf(m))}<div class="muted">${esc(who(m))}</div></td><td class="msg">${esc(msgText(m).slice(0,200))}</td><td>${x.undone?'<span class="tag leave">妳改回的</span>':'<span class="tag leave">待看</span>'}<div class="muted">${esc(x.undone?'':x.d.reason)}</div></td><td><button class="btn" disabled>建立案件</button></td></tr>`;
+  }).join('')}</tbody></table>
+  ${lineTab==='auto'?'<div class="muted" style="margin-top:6px">按「改回」，訊息會回到「待看」，也會從案件的 LINE 對話拿掉。預覽裡按了只是示範，不會存。</div>':''}`;
+}
+
+function undo(i){S.sim[i].undone=true;renderLine();renderCases();if(selCase)pickCase(selCase);}
+
+function caseGroups(){
+  const g={};autoRows().forEach(x=>{(g[x.d.case_id]=g[x.d.case_id]||[]).push(x);});
+  return Object.entries(g).sort((a,b)=>new Date(b[1][b[1].length-1].m.received_at)-new Date(a[1][a[1].length-1].m.received_at));
+}
+
+function renderCases(){
+  const box=document.getElementById('caseList');box.className='';
+  const groups=caseGroups();
+  if(!groups.length){box.innerHTML='<div class="card empty">最近 7 天沒有會自動掛上的訊息。</div>';return;}
+  box.innerHTML=groups.map(([id,xs])=>{const c=S.cases[id]||{};const unseen=xs.filter(x=>!x.seen).length;
+    return `<div class="case-item ${selCase===id?'sel':''}" onclick="pickCase('${esc(id)}')"><div class="t">${esc(id)}${unseen?`<span class="badge-new">新回覆 ${unseen}</span>`:''}</div><div class="muted">${esc([c.company,c.plate,c.status].filter(Boolean).join('・'))}</div><div class="muted">${esc(classText(c))}</div></div>`;}).join('');
+}
+
+function pickCase(id){
+  selCase=id;renderCases();
+  const c=S.cases[id]||{id};
+  const linked=S.msgs.filter(m=>m.case_id===id).map(m=>({m,auto:false}));
+  const autos=autoRows().filter(x=>x.d.case_id===id).map(x=>({m:x.m,auto:true,x}));
+  const all=[...linked,...autos].sort((a,b)=>new Date(a.m.received_at)-new Date(b.m.received_at));
+  const unseen=autos.filter(a=>!a.x.seen).length;
+  document.getElementById('caseDetail').innerHTML=`
+    <div style="font-size:20px;font-weight:700">${esc(id)} ${unseen?`<span class="badge-new">新回覆 ${unseen}</span>`:''}</div>
+    <div class="kv"><div>公司</div><div>${esc(c.company||'-')}</div><div>車號</div><div>${esc(c.plate||'-')}</div><div>狀態</div><div>${esc(c.status||'-')}</div><div>分類</div><div>${esc(classText(c)||'-')}</div><div>問題描述</div><div>${esc(String(c.description||'-').slice(0,160))}</div></div>
+    <div class="chat"><b>💬 LINE 對話（${all.length}）</b>
+      ${all.map(a=>`<div class="bubble ${a.auto?'auto':''}"><div class="meta">${fmtTime(a.m.received_at)}・${esc(who(a.m))}${a.auto?'・<span class="tag auto">自動掛入</span>'+(a.x.seen?'':'<span class="badge-new">新</span>'):'・建案時的訊息'}</div>${esc(msgText(a.m).slice(0,300))}</div>`).join('')}
+      ${unseen?`<button class="btn btn-primary" onclick="markSeen('${esc(id)}')">已看過</button>`:'<div class="muted">都看過了。</div>'}
+      <div class="note">異動紀錄也會多一筆：「LINE 自動掛入：（訊息內容）」，看得出是系統掛的。</div>
+    </div>`;
+}
+
+function markSeen(id){autoRows().filter(x=>x.d.case_id===id).forEach(x=>{x.seen=true;});pickCase(id);}
+
+requireAuthBeforeInit();
+</script>
+</body>
+</html>
