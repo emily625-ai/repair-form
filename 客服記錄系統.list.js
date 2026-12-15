@@ -200,7 +200,7 @@ function renderRecordRow(record, recordIndex, query){
     <td class="col-channel" style="color:var(--text2);white-space:nowrap">${escapeHtml(record.channel||'—')}</td>
     <td class="col-company"><strong style="font-size:15px;cursor:pointer;color:var(--accent);white-space:nowrap" onclick="showCompanyHistoryFromRow(${recordIndex})" title="查看歷史案件">${hl(record.company,query)}</strong></td>
     <td class="col-plate" style="color:var(--text2);white-space:nowrap">${hl(record.plate,query)||'—'}</td>
-    <td class="col-category" style="white-space:nowrap">${hl(record.new_category||record.category,query)}<div style="font-size:11px;color:var(--text3)">${escapeHtml(record.project_name||'專案未填')}／${escapeHtml(record.new_product||record.product||'產品未填')}</div></td>
+    <td class="col-category" style="white-space:nowrap">${hl(record.new_category||record.category,query)}${(!record.project_name||record.project_name==='FMS')?`<div style="font-size:11px;color:var(--text3)">${escapeHtml(record.project_name||'專案未填')}／${escapeHtml(record.new_product||record.product||'產品未填')}</div>`:''}</td>
     <td class="col-subcategory" style="color:var(--text2)"><span class="subcategory-text">${highlightText(getSubcategoryDisplay(record),query)||'—'}</span></td>
     <td>${renderStatusDropdown(recordIndex, record)}</td>
     <td style="white-space:nowrap">${hl(record.handler,query)||'—'}</td>
