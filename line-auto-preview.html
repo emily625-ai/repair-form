@@ -104,6 +104,8 @@ function classCell(m,d){
   if(d.action==='archive') return '-';
   if(d.action==='link'){const c=previewState.cases[d.case_id];return c?`${esc(classText(c))}<div class="muted">跟著案件</div>`:'-';}
   if(String(m.raw_message||'').trim().startsWith('{')) return '-';
+  const prevImg=(previewState.bySrc[srcOf(m)]||[]).find(h=>h.id!==m.id&&/"message_type":"(image|video|file)"/.test(h.raw_message||'')&&new Date(h.received_at)<=new Date(m.received_at)&&new Date(m.received_at)-new Date(h.received_at)<=120000);
+  if(prevImg) return '<span class="muted">前一則是圖片，系統看不到圖片內容，不猜分類</span>';
   const srcCaseIds=(previewState.bySrc[srcOf(m)]||[]).filter(h=>h.case_id&&new Date(h.received_at)<new Date(m.received_at)).map(h=>h.case_id);
   const r=LineAuto.classify(previewState.classifier,m.raw_message,{company:companyOf(m),srcCaseIds});
   if(!r||(!r.project&&!r.category)) return '<span class="muted">判斷不出來</span>';
