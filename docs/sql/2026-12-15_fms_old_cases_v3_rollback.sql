@@ -1,0 +1,91 @@
+-- 還原 2026-12-15_fms_old_cases_v3.sql
+-- 只還原仍是 historical_migration 的案件；遷移後已手動改過分類的案件（source=manual）不動。
+-- 71 筆原本有 V2 分類的還原成 V2 值，其餘回到未分類（null）。
+begin;
+insert into activity_log(case_id,action,changed_by,detail)
+select c.id,'編輯','Claude（依使用者指示）','分類調整還原（舊案件換新分類）：'||coalesce(c.classification_code,'')||' → 原分類'
+from cases c where c.project_name='FMS' and c.classification_source='historical_migration';
+
+update cases c set new_product=v.np, case_nature=v.cn, new_category=v.nc, new_subcategory=v.ns,
+  classification_code=null, classification_version=v.cv, classification_source=v.cs, classification_status=v.st,
+  classification_note=nullif(regexp_replace(coalesce(c.classification_note,''),'(；)?推定，請確認$',''),'')
+from (values
+ ('20260911-003-01','GPS','設備異常','主機／設備','設備離線','v2_2026-09','manual','confirmed'),
+ ('20260920-002','GPS','資料異動','平台資料','修改車號','v2_2026-09','manual','confirmed'),
+ ('20260921-001','行車視野','設備異常','顯示／影像','黑屏','v2_2026-09','manual','confirmed'),
+ ('20260921-002','GPS','服務作業','安裝／施工','拆機','v2_2026-09','manual','confirmed'),
+ ('20260921-003','行車視野','商務／行政','費用','報價','v2_2026-09','manual','confirmed'),
+ ('20260921-004','行車視野','設備異常','顯示／影像','藍屏','v2_2026-09','manual','confirmed'),
+ ('20260921-006','GPS','系統異常','平台系統','定位異常','v2_2026-09','manual','confirmed'),
+ ('20260921-007','雷達','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20260922-002','GPS','設備異常','主機／設備','設備離線','v2_2026-09','manual','confirmed'),
+ ('20260922-003','雷達','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20260922-004','行車視野','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20260922-005','GPS','設備異常','主機／設備','設備離線','v2_2026-09','manual','confirmed'),
+ ('20260922-006','行車視野','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20260923-001','雷達','商務／行政','帳務','發票','v2_2026-09','manual','confirmed'),
+ ('20260923-002','行車視野','服務作業','維修安排','派工安排','v2_2026-09','manual','confirmed'),
+ ('20260924-001','行車視野','服務作業','維修安排','派工安排','v2_2026-09','manual','confirmed'),
+ ('20260924-002','GPS','系統異常','平台系統','定位異常','v2_2026-09','manual','confirmed'),
+ ('20260924-003','行車視野','設備異常','顯示／影像','藍屏','v2_2026-09','manual','confirmed'),
+ ('20260928-001','行車視野','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20260929-001','冷鏈','系統異常','報表／API','報表功能異常','v2_2026-09','manual','confirmed'),
+ ('20260929-002','行車視野','商務／行政','帳務','發票','v2_2026-09','manual','confirmed'),
+ ('20260929-003','GPS','設備異常','主機／設備','設備離線','v2_2026-09','manual','confirmed'),
+ ('20260929-005','GPS','系統異常','報表／API','API異常','v2_2026-09','manual','confirmed'),
+ ('20260929-006','GPS','系統異常','報表／API','報表功能異常','v2_2026-09','manual','confirmed'),
+ ('20260929-007','冷鏈','系統異常','平台系統','資料不同步','v2_2026-09','manual','confirmed'),
+ ('20260930-001','GPS','服務作業','安裝／施工','移機','v2_2026-09','manual','confirmed'),
+ ('20260930-001-01','GPS','服務作業','安裝／施工','移機','v2_2026-09','manual','confirmed'),
+ ('20260930-002','行車視野','設備異常','顯示／影像','畫面模糊','v2_2026-09','manual','confirmed'),
+ ('20260930-003','行車視野','設備異常','顯示／影像','黑屏','v2_2026-09','manual','confirmed'),
+ ('20261001-001','GPS','服務作業','安裝／施工','拆機','v2_2026-09','manual','confirmed'),
+ ('20261001-002','GPS','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20261001-003','GPS','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20261001-004','GPS','服務作業','安裝／施工','移機','v2_2026-09','manual','confirmed'),
+ ('20261001-005','雷達','商務／行政','費用','報價','v2_2026-09','manual','confirmed'),
+ ('20261001-006','GPS','服務作業','操作／資料協助','資料調閱','v2_2026-09','manual','confirmed'),
+ ('20261002-001','GPS','系統異常','效能／連線','網頁連不上','v2_2026-09','manual','confirmed'),
+ ('20261002-002','GPS','系統異常','報表／API','報表資料異常','v2_2026-09','manual','confirmed'),
+ ('20261005-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261006-001','行車視野','服務作業','維修安排','派工安排','v2_2026-09','manual','confirmed'),
+ ('20261006-002','冷鏈','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20261006-003','行車視野','設備異常','顯示／影像','藍屏','v2_2026-09','manual','confirmed'),
+ ('20261006-004','行車視野','服務作業','維修安排','取消','v2_2026-09','manual','confirmed'),
+ ('20261006-005','冷鏈','服務作業','安裝／施工','拆機','v2_2026-09','manual','confirmed'),
+ ('20261007-001','行車視野','設備異常','顯示／影像','黑屏','v2_2026-09','manual','confirmed'),
+ ('20261007-002','行車視野','服務作業','維修安排','派工安排','v2_2026-09','manual','confirmed'),
+ ('20261007-003','GPS','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20261007-005','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261007-006','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261007-007','行車視野','設備異常','顯示／影像','畫面模糊','v2_2026-09','manual','confirmed'),
+ ('20261007-008','雷達','商務／行政','費用','報價','v2_2026-09','manual','confirmed'),
+ ('20261007-009','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261008-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261008-002','雷達','商務／行政','費用','報價','v2_2026-09','manual','confirmed'),
+ ('20261008-003','GPS','系統異常','報表／API','查無報表資料','v2_2026-09','manual','confirmed'),
+ ('20261012-002','雷達','商務／行政','費用','報價','v2_2026-09','manual','confirmed'),
+ ('20261012-003','GPS','商務／行政','費用','費用確認','v2_2026-09','manual','confirmed'),
+ ('20261012-004','行車視野','服務作業','維修安排','派工安排','v2_2026-09','manual','confirmed'),
+ ('20261012-005','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261013-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261013-002','GPS','系統異常','報表／API','報表功能異常','v2_2026-09','manual','confirmed'),
+ ('20261015-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261015-002','GPS','系統異常','平台系統','平台顯示異常','v2_2026-09','manual','confirmed'),
+ ('20261015-003','雷達','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20261015-005','GPS','服務作業','安裝／施工','拆機','v2_2026-09','manual','confirmed'),
+ ('20261016-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed'),
+ ('20261016-002','GPS','系統異常','效能／連線','Loading卡住','v2_2026-09','manual','confirmed'),
+ ('20261016-003','GPS','其他／待確認','其他','無法歸類','v2_2026-09','manual','confirmed'),
+ ('20261016-004','GPS','資料異動','平台資料','修改車號','v2_2026-09','manual','confirmed'),
+ ('20261016-005','GPS','服務作業','操作／資料協助','資料提供','v2_2026-09','manual','confirmed'),
+ ('20261017-001','冷鏈','設備異常','感測／周邊','溫棒異常','v2_2026-09','manual','confirmed'),
+ ('20261019-001','行車視野','設備異常','顯示／影像','無畫面','v2_2026-09','manual','confirmed')
+) v(id,np,cn,nc,ns,cv,cs,st)
+where c.id=v.id and c.classification_source='historical_migration';
+
+update cases c set new_product=null, case_nature=null, new_category=null, new_subcategory=null,
+  classification_code=null, classification_version=null, classification_source=null, classification_status=null,
+  classification_note=nullif(regexp_replace(coalesce(c.classification_note,''),'(；)?推定，請確認$',''),'')
+where c.project_name='FMS' and c.classification_source='historical_migration';
+commit;
