@@ -1,0 +1,345 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新增案件畫面預覽</title>
+<style>
+:root{--bg:#1d2331;--surface:#283043;--surface2:#34405a;--border:#465473;--accent:#7da2ff;--accent2:#98b4ff;--green:#34d399;--yellow:#fbbf24;--red:#f87171;--orange:#fb923c;--purple:#b194ff;--text:#f7f9fd;--text2:#d5deed;--text3:#a5b1c9;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans TC',sans-serif;background:linear-gradient(180deg,#202738 0%,#1a2030 100%);color:var(--text);min-height:100vh;line-height:1.6;}
+body.auth-locked .app{display:none;}
+.auth-gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top left,rgba(125,162,255,.18),transparent 34%),linear-gradient(180deg,#202738 0%,#1a2030 100%);}
+body.auth-locked .auth-gate{display:flex;}
+.auth-card{width:min(430px,100%);background:rgba(40,48,67,.98);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.34);}
+.auth-title{font-size:24px;font-weight:800;color:var(--accent);margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--text3);margin-bottom:20px;line-height:1.7;}
+.auth-form{display:flex;flex-direction:column;gap:12px;}
+.auth-message{display:none;padding:10px 12px;border-radius:10px;font-size:14px;border:1px solid var(--border);background:#1b2230;color:var(--text2);}
+.auth-message[data-type="error"]{border-color:rgba(248,113,113,.45);color:#fecaca;background:rgba(248,113,113,.1);}
+.auth-message[data-type="info"]{border-color:rgba(125,162,255,.35);color:var(--text2);background:rgba(125,162,255,.1);}
+.auth-user{font-size:12px;color:var(--text3);white-space:nowrap;}
+.app{display:flex;flex-direction:column;height:100vh;}
+.topbar{background:rgba(40,48,67,.97);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:14px;height:66px;flex-shrink:0;}
+.topbar-logo{font-size:20px;font-weight:700;color:var(--accent);letter-spacing:1px;white-space:nowrap;}
+.topbar-tabs{display:flex;gap:2px;margin-left:auto;}
+.tab-btn{padding:9px 18px;border-radius:10px;border:none;background:transparent;color:var(--text2);font-size:15px;font-family:'Noto Sans TC',sans-serif;cursor:pointer;transition:all .2s;font-weight:600;}
+.tab-btn.active{background:var(--accent);color:#fff;}
+.tab-btn:hover:not(.active){background:var(--surface2);color:var(--text);}
+.view{display:none;flex:1;min-height:0;min-width:0;overflow:hidden;}
+.view.active{display:flex;flex-direction:column;}
+.toolbar{padding:8px 14px;background:rgba(40,48,67,.95);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:5px;}
+.toolbar-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap;}
+.toolbar-row.meta-row{justify-content:space-between;}
+.toolbar-row.action-row{align-items:flex-start;}
+.toolbar-primary-filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex:1 1 100%;min-width:0;}
+.toolbar-primary-filters select{flex:0 1 112px;min-width:112px;}
+.toolbar-secondary-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;}
+.toolbar-secondary-group .btn,
+.toolbar-secondary-group .overdue-toggle,
+.toolbar-secondary-group select{font-size:14px;}
+.toolbar-secondary-group .btn{padding:7px 11px;}
+.toolbar-secondary-group .overdue-toggle{padding:7px 11px;}
+.toolbar-secondary-group #perPageSelect{width:92px;}
+.filter-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.action-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.toolbar-spacer{flex:1 1 auto;}
+.search-box{flex:0 0 220px;min-width:220px;max-width:220px;position:relative;}
+.search-box input{width:100%;background:#1b2230;border:1px solid var(--border);color:var(--text);padding:8px 12px 8px 34px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s, box-shadow .2s;}
+.search-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(125,162,255,.16);}
+.si{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;}
+select,input[type=date],input[type=datetime-local]{background:#1b2230;border:1px solid var(--border);color:var(--text);padding:8px 9px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;cursor:pointer;}
+select:focus,input[type=date]:focus,input[type=datetime-local]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(125,162,255,.16);}
+.fl{font-size:12px;color:var(--text3);white-space:nowrap;}
+.overdue-toggle{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--text2);font-size:14px;font-family:inherit;cursor:pointer;transition:all .2s;}
+.overdue-toggle.active{border-color:var(--orange);color:var(--orange);background:rgba(251,146,60,.1);}
+.btn{padding:8px 12px;border-radius:10px;border:none;font-size:14px;font-family:inherit;cursor:pointer;font-weight:700;transition:all .2s;white-space:nowrap;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent2);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-green{background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);color:var(--green);}
+.btn-green:hover{background:rgba(52,211,153,.25);}
+.btn-sm{padding:7px 10px;font-size:14px;}
+.table-container{flex:1;overflow:auto;}
+table{width:100%;border-collapse:collapse;font-size:16px;}
+.records-table{min-width:1540px;}
+thead{position:sticky;top:0;z-index:10;}
+th{background:#3a4764;color:#e4ebf7;font-weight:700;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;font-size:14px;letter-spacing:.2px;}
+td{padding:6px 16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:15px;line-height:1.2;}
+.records-table th{font-size:14px;padding:10px 12px;}
+.records-table td{padding:7px 16px;font-size:15px;}
+.records-table th.col-id,
+.records-table th.col-channel,
+.records-table th.col-company,
+.records-table th.col-plate,
+.records-table th.col-category,
+.records-table td.col-id,
+.records-table td.col-date,
+.records-table td.col-channel,
+.records-table td.col-company,
+.records-table td.col-plate,
+.records-table td.col-category{white-space:nowrap;}
+.records-table th.col-subcategory{min-width:220px;width:220px;}
+.records-table td.col-subcategory{white-space:normal;}
+.records-table .subcategory-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.12;max-width:220px;}
+.records-table th.col-duration,
+.records-table td.col-duration{white-space:nowrap;min-width:112px;width:112px;}
+tr:hover td{background:rgba(62,74,102,.32);}
+.mono{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--text2);font-weight:600;}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:15px;font-weight:700;white-space:nowrap;line-height:1;}
+.badge-結案{background:rgba(52,211,153,.15);color:var(--green);}
+.badge-轉派技師{background:rgba(251,191,36,.12);color:var(--yellow);}
+.badge-轉派工程師{background:rgba(167,139,250,.12);color:var(--purple);}
+.badge-待專案交接{background:rgba(167,139,250,.15);color:#c4b5fd;}
+.badge-客服處理中{background:rgba(91,140,255,.15);color:var(--accent);}
+.badge-待派工{background:rgba(251,191,36,.15);color:#fbbf24;}
+.badge-待客戶確認{background:rgba(56,189,248,.14);color:#7dd3fc;}
+.badge-待客戶寄回{background:rgba(248,113,113,.12);color:var(--red);}
+.badge-保固內{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.3);}
+.badge-保固外{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.3);}
+.overdue-row td{background:rgba(251,146,60,.04)!important;}
+.overdue-row td:first-child{border-left:3px solid var(--orange);}
+.row-actions{display:flex;gap:6px;}
+.pagination{padding:8px 14px;display:flex;gap:6px;align-items:center;background:rgba(40,48,67,.95);border-top:1px solid var(--border);}
+.pi{font-size:13px;color:var(--text3);margin-right:auto;}
+.page-btn{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:14px;cursor:pointer;}
+.page-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);}
+.page-btn:disabled{opacity:.3;cursor:not-allowed;}
+.page-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:92%;max-width:760px;max-height:92vh;overflow-y:auto;}
+.mh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:1;}
+.mt{font-size:22px;font-weight:700;}
+.mc{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:3px 7px;border-radius:6px;}
+.mc:hover{background:var(--surface2);}
+.mb{padding:18px 20px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fgr{display:flex;flex-direction:column;gap:4px;}
+.fgr[hidden]{display:none;}
+.fgr.full{grid-column:1/-1;}
+.flb{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.fi{background:#1b2230;border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:10px;font-size:16px;font-family:inherit;outline:none;transition:border-color .2s;width:100%;}
+.fi:focus{border-color:var(--accent);}
+textarea.fi{resize:vertical;min-height:68px;}
+.mf{padding:13px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px;}
+.detail-meta{font-size:15px;color:var(--text3);margin-top:4px;line-height:1.6;}
+.di{background:var(--bg);padding:12px 14px;border-radius:8px;}
+.dl{font-size:15px;color:var(--text3);margin-bottom:6px;font-weight:600;}
+.dv{font-size:16px;color:var(--text);font-weight:600;line-height:1.7;}
+.dst{font-size:17px;letter-spacing:.2px;color:var(--text3);margin-bottom:10px;margin-top:16px;font-weight:700;}
+.dd{background:#1b2230;padding:16px;border-radius:10px;font-size:16px;line-height:1.9;color:var(--text2);white-space:pre-wrap;}
+.pt{background:rgba(91,140,255,.1);border:1px solid rgba(91,140,255,.22);padding:9px 13px;border-radius:8px;display:flex;align-items:center;gap:10px;margin-bottom:13px;}
+.ptv{font-size:18px;font-weight:700;color:var(--accent);}
+.ptl{font-size:15px;color:var(--text3);line-height:1.6;}
+.analytics-toolbar{padding:13px 22px;background:rgba(40,48,67,.95);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;flex-shrink:0;}
+.at-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.at-right{display:flex;gap:8px;}
+.analytics{flex:1;overflow-y:auto;padding:20px;}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px;}
+.sc{background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.slb{font-size:12px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.sv{font-size:32px;font-weight:700;line-height:1;}
+.ss{font-size:13px;color:var(--text3);margin-top:5px;}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px;}
+.cc{background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;padding:20px;}
+.cc.wide{grid-column:1/-1;}
+.ct{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--text2);}
+.bc{display:flex;flex-direction:column;gap:8px;}
+.br{display:flex;align-items:center;gap:7px;}
+.bla{font-size:13px;color:var(--text2);width:125px;flex-shrink:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bt{flex:1;height:19px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.bf{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:13px;font-weight:700;color:rgba(255,255,255,.95);}
+.dw{display:flex;gap:18px;align-items:center;}
+.leg{display:flex;flex-direction:column;gap:6px;flex:1;}
+.li{display:flex;align-items:center;gap:6px;font-size:13px;}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.occ{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.rpt-section-title{font-size:14px;font-weight:700;color:var(--text2);margin-bottom:8px;padding-left:2px;}
+.occ td{padding:9px 12px;border-bottom:1px solid var(--border);}
+.occ tr:last-child td{border-bottom:none;}
+.occ tr:hover td{background:rgba(34,38,58,.5);}
+.och{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text2);}
+.ocr{display:flex;align-items:center;gap:9px;padding:10px 16px;border-bottom:1px solid var(--border);font-size:13px;}
+.ocr:last-child{border-bottom:none;}
+.oci{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text3);width:120px;flex-shrink:0;}
+.highlight{background:rgba(91,140,255,.3);border-radius:2px;}
+.es{padding:50px;text-align:center;color:var(--text3);font-size:15px;}
+.todo-chip{background:rgba(255,255,255,.1);border-radius:8px;padding:7px 13px;font-size:14px;}
+.filter-summary{font-size:16px !important;color:var(--accent2) !important;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+.import-summary{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:12px;display:flex;gap:16px;}
+.import-preview-table{width:100%;border-collapse:collapse;font-size:11px;}
+.import-preview-table thead tr{background:var(--surface2);}
+.import-preview-table th{padding:7px 10px;text-align:left;color:var(--text3);}
+.import-preview-table td{padding:7px 10px;}
+.import-row-duplicate{background:rgba(100,116,139,.08);}
+.import-row-even{background:var(--surface);}
+.import-row-odd{background:var(--surface2);}
+.import-status-duplicate{color:var(--text3);font-size:10px;}
+.import-status-new{color:var(--green);font-size:10px;}
+.import-code{font-family:monospace;font-size:10px;}
+.import-muted{color:var(--text2);}
+.import-company{font-weight:500;}
+.line-import-shell{flex:1;min-height:0;overflow:auto;padding:18px 22px;background:linear-gradient(180deg,rgba(40,48,67,.74),rgba(29,35,49,.96));}
+.line-import-grid{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:14px;align-items:start;}
+.line-panel{background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.line-panel-head{padding:14px 16px;border-bottom:1px solid var(--border);}
+.line-panel-title{font-size:15px;font-weight:800;color:var(--text);}
+.line-panel-sub{font-size:12px;color:var(--text3);margin-top:3px;}
+.line-panel-body{padding:14px 16px;}
+.line-import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.line-state-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.line-state-card{background:rgba(27,34,48,.86);border:1px solid var(--border);border-radius:12px;padding:13px 14px;}
+.line-state-label{font-size:12px;color:var(--text3);}
+.line-state-value{font-size:24px;font-weight:800;line-height:1.2;margin-top:3px;}
+.line-preview-table{min-width:920px;}
+.line-message-preview{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.line-warning{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;}
+.line-warning-none{color:var(--text3);background:rgba(165,177,201,.09);}
+.line-warning-duplicate{color:var(--yellow);background:rgba(251,191,36,.13);border:1px solid rgba(251,191,36,.25);}
+.line-warning-hash{color:var(--orange);background:rgba(251,146,60,.13);border:1px solid rgba(251,146,60,.25);}
+.line-status-pending{background:rgba(125,162,255,.15);color:var(--accent2);}
+.line-status-classified{background:rgba(177,148,255,.14);color:var(--purple);}
+.line-status-linked{background:rgba(52,211,153,.14);color:var(--green);}
+.line-status-archived{background:rgba(165,177,201,.14);color:var(--text3);}
+.line-status-error{background:rgba(248,113,113,.14);color:var(--red);}
+.line-alert{border:1px solid rgba(251,146,60,.3);background:rgba(251,146,60,.1);color:#fed7aa;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none;}
+.line-alert.show{display:block;}
+.line-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.line-detail-message{background:#1b2230;border:1px solid var(--border);border-radius:10px;padding:13px;white-space:pre-wrap;color:var(--text2);font-size:14px;line-height:1.7;}
+
+
+
+
+
+
+
+
+
+
+/* Light theme limited to the analytics view. */
+#view-analytics{--bg:#f8fafc;--surface:#fff;--surface2:#f1f5f9;--border:#cbd5e1;--accent:#2457c5;--accent2:#19449e;--green:#047857;--yellow:#854d0e;--red:#b91c1c;--orange:#9a3412;--purple:#6d28d9;--text:#172033;--text2:#334155;--text3:#526174;background:var(--bg);color:var(--text);color-scheme:light;}
+#view-analytics .analytics{background:var(--bg);}
+#view-analytics .analytics-toolbar,#view-analytics .sc,#view-analytics .cc,#view-analytics .occ{background:var(--surface);}
+#view-analytics .occ tbody td{background:var(--surface);color:var(--text);}
+#view-analytics input,#view-analytics select{background:var(--surface);color:var(--text);}
+#view-analytics th{background:var(--surface2);color:var(--text2);}
+#view-analytics tr:hover td{background:#eef4ff;}
+#view-analytics .badge-待派工{color:var(--yellow);}
+#view-analytics .badge-待客戶確認{color:#075985;}
+#view-analytics .bf{color:#172033;}
+
+/* ===== 首頁：左側選單 + 首頁儀表板 (工作台 v2 版型) ===== */
+.app.app-shell{flex-direction:row;}
+.sidenav{width:196px;flex-shrink:0;background:rgba(40,48,67,.97);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;padding:18px 12px;overflow-y:auto;}
+.sidenav-logo{font-size:19px;font-weight:700;color:var(--accent);letter-spacing:1px;padding:0 8px 4px;white-space:nowrap;}
+.sidenav-sub{font-size:12px;color:var(--text3);padding:0 8px 14px;}
+.sidenav .tab-btn{text-align:left;width:100%;padding:10px 12px;}
+.sidenav .nav-home{order:-1;}
+.sidenav-section{order:10;margin-top:14px;padding:0 12px;font-size:12px;color:var(--text3);}
+.sidenav-later{order:11;padding:7px 12px;font-size:14px;color:var(--text3);opacity:.6;cursor:default;}
+.sidenav-logo,.sidenav-sub{order:-2;}
+.preview-flag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;color:#1d2331;background:var(--yellow);}
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;}
+body:has(#view-home.active) #dailyTodo{display:none!important;}
+.home-shell{flex:1;overflow-y:auto;padding:22px 26px;}
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.home-title{font-size:22px;font-weight:800;}
+.home-date{font-size:13px;color:var(--text3);margin-top:2px;}
+.home-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px;}
+.home-card{text-align:left;font-family:inherit;color:var(--text);background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;transition:border-color .2s,transform .1s;}
+.home-card:hover{border-color:var(--accent);}
+.home-card:active{transform:scale(.98);}
+.hc-label{font-size:14px;color:var(--text2);font-weight:600;}
+.hc-value{font-size:34px;font-weight:800;line-height:1.15;margin-top:6px;}
+.hc-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+.home-card.tone-danger{border-color:rgba(248,113,113,.45);}
+.home-card.tone-danger .hc-value{color:var(--red);}
+.home-card.tone-warn .hc-value{color:var(--yellow);}
+.home-card.tone-accent .hc-value{color:var(--accent);}
+.home-panel{background:rgba(40,48,67,.97);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.home-panel-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);}
+.home-panel-title{font-size:16px;font-weight:800;}
+.home-panel-info{font-size:13px;color:var(--text3);}
+.home-panel table td{padding:9px 14px;}
+.home-row{cursor:pointer;}
+.home-issue{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.home-tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;}
+.home-tag.tone-danger{background:rgba(248,113,113,.15);color:var(--red);}
+.home-tag.tone-warn{background:rgba(251,191,36,.15);color:var(--yellow);}
+.home-tag.tone-accent{background:rgba(125,162,255,.15);color:var(--accent2);}
+@media (max-width:1100px){.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
+</style>
+<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-2">
+<style>.pv-note{max-width:760px;margin:16px auto 0;padding:12px 16px;border-radius:12px;background:#f3ecfa;color:#4a3f57;font-size:14px;line-height:1.6}
+#formModal .modal{margin:12px auto 40px}</style>
+</head><body>
+<div class="pv-note"><b>新增案件畫面（預覽）</b><br>只看不改：這頁不連資料庫。跟現在的差別是下面那組舊分類（原始產品別、問題大類、問題次分類、其他原因）拿掉了，只留最新分類。選單可以點點看。</div>
+<div class="modal-overlay" id="formModal" style="position:static;display:flex;background:none;backdrop-filter:none">
+  <div class="modal">
+    <div class="mh"><div class="mt" id="formTitle">新增案件</div><button class="mc" >✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgr"><div class="flb">進線日期時間 *</div><input type="datetime-local" id="fDate" class="fi" step="1"></div>
+        <div class="fgr"><div class="flb">進線管道</div>
+          <select id="fChannel" class="fi"><option>官方LINE</option><option>MAIL</option><option>surveycake</option><option>電話</option><option>表單</option><option>系統警報</option><option>其他</option></select></div>
+        <div class="fgr"><div class="flb">公司名稱 *</div>
+          <select id="fCompany" class="fi">
+            <option value="">-- 選擇客戶 --</option>
+            <option>ISUZU</option><option>一之軒</option><option>三井</option><option>亞洲物流</option><option>全日</option><option>八方</option>
+            <option>凱擘</option><option>勝泰運輸</option><option>又成(宏祥利)</option><option>嘉一香</option><option>大榮</option>
+            <option>新瑞宅配</option><option>新竹物流</option><option>春源鋼鐵</option><option>杏泰食品</option><option>東亞</option>
+            <option>柏霖營造</option><option>桂冠</option><option>樂清</option><option>福誼</option><option>莊頭交通</option>
+            <option>野村</option><option>金村</option><option>隆豪</option><option>順豐</option><option>龍鈐</option>
+            <option>大園</option><option>久資化工</option><option>三新</option><option>水美</option><option>立光</option><option>東泰興</option><option>長春</option><option>益利達</option><option>純聚</option><option>祥佑</option><option>揚達</option><option>騏霖</option><option>台肥</option><option>順倉</option><option>瑞建</option><option>耀鼎</option>
+            <option value="__new__">＋ 輸入新客戶</option>
+          </select></div>
+        <div class="fgr" id="fCompanyNewGroup" style="display:none"><div class="flb">新客戶名稱</div><input type="text" id="fCompanyNew" class="fi" placeholder="輸入新客戶名稱"></div>
+        <div class="fgr"><div class="flb">車牌</div><input type="text" id="fPlate" class="fi" placeholder="選填"></div>
+        <div class="fgr full"><div class="flb">分類</div><div id="fClassificationSuggestion" style="font-size:12px;color:var(--accent2);margin-top:3px">先選專案、產品與案件類型，再依實際症狀分類；追蹤類型獨立填寫。</div></div><div class="fgr"><label class="flb" for="fProject">專案</label><select id="fProject" class="fi" onchange="updateV3Project()"></select><button type="button" class="btn"  style="margin-top:6px">＋ 新增專案</button></div>
+<div class="fgr full" id="projectCreateBox" hidden><label class="flb" for="newProjectName">新專案名稱</label><input id="newProjectName" class="fi" maxlength="80" placeholder="輸入專案名稱"><button type="button" class="btn" id="saveProjectButton" >儲存專案</button><button type="button" class="btn" >取消</button><div id="projectCreateMessage" role="status" aria-live="polite"></div></div>
+<div class="fgr full" id="projectClassificationStatus" role="status" style="color:var(--orange)"></div><div class="fgr"><label class="flb" for="fNewProduct">產品別</label><select id="fNewProduct" class="fi" onchange="updateV2Categories()"></select></div>
+<div class="fgr"><label class="flb" for="fCaseNature">案件類型</label><select id="fCaseNature" class="fi" onchange="updateV2Categories()"></select></div>
+<div class="fgr"><label class="flb" for="fNewCategory">問題大類</label><select id="fNewCategory" class="fi" onchange="updateV2Subcategories()"></select></div>
+<div class="fgr"><label class="flb" for="fNewSubcategory">問題次分類</label><select id="fNewSubcategory" class="fi" onchange="syncClassificationCode()"></select></div>
+<div class="fgr full" id="classificationRouting" role="status" aria-live="polite" style="font-size:12px;color:var(--accent2)"></div>
+<div class="fgr"><label class="flb" for="fClassificationCode">分類代碼</label><input id="fClassificationCode" class="fi" readonly></div>
+<div class="fgr"><label class="flb" for="fTrackingType">追蹤類型（可不選）</label><select id="fTrackingType" class="fi"></select></div>
+<div class="fgr"><label class="flb" for="fTrackingTopic">追蹤主題</label><input id="fTrackingTopic" class="fi"></div>
+<div class="fgr full"><label class="flb" for="fClassificationNote">分類備註</label><input id="fClassificationNote" class="fi"></div>
+<div class="fgr full"><label><input type="checkbox" id="fV2Confirm"> 已人工確認 V3.1 分類</label></div>
+<div class="fgr"><div class="flb">處理狀態</div>
+          <select id="fStatus" class="fi"><option>客服處理中</option><option>待專案交接</option><option>待派工</option><option>待客戶確認</option><option>轉派技師</option><option>轉派工程師</option><option>結案</option><option>待客戶寄回</option></select></div>
+        <div class="fgr"><div class="flb">派工日期時間</div><input type="datetime-local" id="fDispatchDate" class="fi" step="1"></div>
+        <div class="fgr"><div class="flb">負責處理人員</div>
+          <select id="fHandler" class="fi"><option value="">-- 選擇 --</option></select></div>
+        <div class="fgr"><div class="flb">保固狀態</div>
+          <select id="fWarranty" class="fi" onchange="if(this.value==='保固外')document.getElementById('fInvoice').value='待開立'"><option value="">未填</option><option>保固內</option><option>保固外</option></select></div>
+        <div class="fgr"><div class="flb">發票狀態</div>
+          <select id="fInvoice" class="fi"><option value="">未填</option><option>待開立</option><option>已開立</option><option>免開立</option></select></div>
+        <div class="fgr"><div class="flb">問卷追蹤</div>
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;margin-top:8px"><input type="checkbox" id="fSurveySent"> 是否發送問卷</label>
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;margin-top:8px"><input type="checkbox" id="fSurveyReplied"> 是否收到回覆</label>
+        </div>
+        <div class="fgr"><div class="flb">結案日期時間</div><input type="datetime-local" id="fCloseDate" class="fi" step="1"></div>
+        <div class="fgr full"><div class="flb">問題詳細描述</div><textarea id="fDescription" class="fi" rows="3" placeholder="客戶問題描述…"></textarea></div>
+        <div class="fgr full"><div class="flb">最終處理結果</div><textarea id="fResult" class="fi" rows="2" placeholder="處理結果…"></textarea></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn btn-outline" >取消</button><button class="btn btn-primary" >儲存</button></div>
+  </div>
+</div>
+
+<script src="./客服記錄系統.classification-v31.js?v=20261215-fms2"></script>
+<script>
+const $=id=>document.getElementById(id);
+function opts(id,list,keep){const s=$(id);s.innerHTML=list.map(v=>`<option${v===keep?' selected':''}>${v}</option>`).join('');}
+function active(){return V3_CLASSIFICATIONS.filter(i=>i.status==='使用中'&&(i.project||'FMS')===$('fProject').value);}
+function onProject(){const p=$('fProject').value;opts('fNewProduct',V3_PROJECT_PRODUCTS[p]||[]);opts('fCaseNature',V3_PROJECT_NATURES[p]||[]);onCat();}
+function onCat(){const a=active().filter(i=>i.product===$('fNewProduct').value&&i.nature===$('fCaseNature').value);opts('fNewCategory',[...new Set(a.map(i=>i.category))]);onSub();}
+function onSub(){const a=active().filter(i=>i.product===$('fNewProduct').value&&i.nature===$('fCaseNature').value&&i.category===$('fNewCategory').value);opts('fNewSubcategory',a.map(i=>i.subcategory));onCode();}
+function onCode(){const i=active().find(i=>i.product===$('fNewProduct').value&&i.nature===$('fCaseNature').value&&i.category===$('fNewCategory').value&&i.subcategory===$('fNewSubcategory').value);$('fClassificationCode').value=i?.code||'';$('classificationRouting').textContent=V3_NATURE_GUIDE[$('fCaseNature').value]||'';}
+opts('fProject',V3_PROJECTS.filter(p=>V3_PROJECT_PRODUCTS[p]),'FMS');
+$('fProject').onchange=onProject;$('fNewProduct').onchange=onCat;$('fCaseNature').onchange=onCat;$('fNewCategory').onchange=onSub;$('fNewSubcategory').onchange=onCode;
+onProject();
+opts('fTrackingType',['','維修進度追蹤','派工進度追蹤','備料進度追蹤','完修確認','客戶催辦','其他追蹤']);
+</script></body></html>
