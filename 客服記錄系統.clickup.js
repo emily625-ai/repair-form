@@ -8,7 +8,8 @@
   function getClickupUrl(record){
     if(!record || record.status!=='轉派工程師') return '';
     const project=String(record.project_name||'').trim().toUpperCase();
-    return CLICKUP_LISTS[project]||'';
+    // 每個專案都有按鈕：SWIFT 開 SWIFT 清單，其他（FMS、利澤焚化爐、榮福、未填）開 FMS 清單
+    return CLICKUP_LISTS[project]||CLICKUP_LISTS.FMS;
   }
   // 案件外連：轉派工程師 → ClickUp；轉派技師 → 派工網站
   function getCaseLink(record){

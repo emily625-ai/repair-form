@@ -11,17 +11,17 @@ th,td{padding:10px 12px;text-align:left;font-size:14px;border-bottom:1px solid #
 pre{background:#fff;padding:12px;border-radius:8px;font-size:13px;white-space:pre-wrap}
 </style></head><body>
 <h1>轉派工程師 → ClickUp、轉派技師 → 派工（預覽，測試資料）</h1>
-<p class="note">「轉派工程師」且專案是 FMS 或 SWIFT 的案件有 ClickUp 按鈕，開對應的 ClickUp 清單。「轉派技師」的案件有派工按鈕，開派工網站。按下去都會把案件摘要複製起來，到那邊新增時直接貼上。案件詳細視窗也有同樣的按鈕。</p>
+<p class="note">「轉派工程師」的案件都有 ClickUp 按鈕：SWIFT 開 SWIFT 清單，其他專案開 FMS 清單。「轉派技師」的案件有派工按鈕，開派工網站。按下去都會把案件摘要複製起來，到那邊新增時直接貼上。案件詳細視窗也有同樣的按鈕。</p>
 <table><thead><tr><th>案件</th><th>公司</th><th>專案</th><th>狀態</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="note" style="margin-top:18px">按下按鈕後複製的內容長這樣：</p><pre id="sample"></pre>
 <div id="toast"></div>
 <script>function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}</script>
-<script src="./客服記錄系統.clickup.js?v=20261215-2"></script>
+<script src="./客服記錄系統.clickup.js?v=20261215-3"></script>
 <script>
 const filtered=[
  {id:'TEST-001',company:'範例物流',plate:'ABC-1234',project_name:'FMS',status:'轉派工程師',new_category:'GPS－故障/異常',new_subcategory:'GPS設備離線',description:'測試：車機離線兩天'},
  {id:'TEST-002',company:'範例客運',plate:'',project_name:'SWIFT',status:'轉派工程師',new_category:'平台系統',new_subcategory:'登入異常',description:'測試：後台無法登入'},
- {id:'TEST-003',company:'範例焚化廠',plate:'',project_name:'利澤焚化爐',status:'轉派工程師',description:'測試：沒有對應清單，不顯示按鈕'},
+ {id:'TEST-003',company:'範例焚化廠',plate:'',project_name:'利澤焚化爐',status:'轉派工程師',description:'測試：利澤焚化爐開 FMS 清單'},
  {id:'TEST-004',company:'範例物流',plate:'XYZ-5678',project_name:'FMS',status:'轉派技師',new_category:'GPS－施工/維修',new_subcategory:'維修派工',description:'測試：轉派技師顯示派工按鈕'},
  {id:'TEST-005',company:'範例物流',plate:'',project_name:'FMS',status:'客服處理中',description:'測試：其他狀態不顯示按鈕'}
 ];
