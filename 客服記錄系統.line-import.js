@@ -223,16 +223,16 @@ function renderLinePendingMessages() {
   if (!tbody) return;
   const suggestFilter = getLineSuggestFilter();
   const replyFilter = getLineReplyFilter();
-  const visibleRows = lineImportPendingRows
-    .filter(row => suggestFilter === 'all' || row.suggestion === suggestFilter)
-    .filter(row => replyFilter === 'all' || getLineReplyState(row).state === replyFilter);
-  if (!visibleRows.length) {
+  const visibleThreads = buildLineThreads(lineImportPendingRows)
+    .filter(thread => suggestFilter === 'all' || thread.suggestion === suggestFilter)
+    .filter(thread => replyFilter === 'all' || getLineReplyState(thread.last).state === replyFilter);
+  if (!visibleThreads.length) {
     tbody.innerHTML = '';
     if (empty) empty.style.display = 'block';
     return;
   }
   if (empty) empty.style.display = 'none';
-  tbody.innerHTML = visibleRows.map(row => buildLineImportRow(row)).join('');
+  tbody.innerHTML = visibleThreads.map(thread => buildLineThreadRow(thread)).join('');
   loadLineImageThumbs(tbody);
 }
 
@@ -280,7 +280,9 @@ function buildLineWarningBadge(warning) {
 }
 
 function updateLineImportStats() {
-  setText('linePendingCount', lineImportPendingRows.filter(row => row.status === 'pending').length);
+  const pendingRows = lineImportPendingRows.filter(row => row.status === 'pending');
+  const pendingThreads = buildLineThreads(pendingRows).length;
+  setText('linePendingCount', pendingThreads === pendingRows.length ? pendingRows.length : `${pendingThreads} 件（${pendingRows.length} 則）`);
   setText('lineSuggestCaseCount', lineImportPendingRows.filter(row => row.status === 'pending' && row.suggestion === 'case').length);
   setText('lineUnmappedCount', lineImportPendingRows.filter(row => row.status === 'pending' && row.company_basis === 'none').length);
   setText('lineDuplicateCount', lineImportPendingRows.filter(row => row.duplicate_warning && row.duplicate_warning !== 'none').length);
@@ -548,18 +550,22 @@ function createCaseFromLineMessage(id) {
     if (typeof handleCompanyChange === 'function') handleCompanyChange();
   }
 
-  const plateInput = document.getElementById('fPlate');
-  if (plateInput) plateInput.value = extractLinePlate(row.raw_message || '');
+  const thread = getLineThreadForRow(row.id);
+  const threadRows = thread ? thread.rows : [row];
+  const joinedText = threadRows.map(item => item.raw_message || '').join('\n');
 
-  const suggestion = applyLineClassificationSuggestion(row);
+  const plateInput = document.getElementById('fPlate');
+  if (plateInput) plateInput.value = extractLinePlate(joinedText);
+
+  const suggestion = applyLineClassificationSuggestion({ ...row, raw_message: joinedText, normalized_message: normalizeLineMessageText(joinedText) });
 
   const statusInput = document.getElementById('fStatus');
   if (statusInput) statusInput.value = '客服處理中';
 
   const descriptionInput = document.getElementById('fDescription');
-  if (descriptionInput) descriptionInput.value = buildLineCaseDescription(row);
+  if (descriptionInput) descriptionInput.value = threadRows.length > 1 ? buildLineThreadCaseDescription(threadRows) : buildLineCaseDescription(row);
 
-  window._lineImportContext = { lineMessageId: row.id };
+  window._lineImportContext = { lineMessageId: row.id, lineMessageIds: threadRows.map(item => item.id) };
 
   showLineImportAlert(
     suggestion
@@ -901,7 +907,10 @@ function getLineSuggestFilter() {
 }
 
 async function archiveSuggestedLineMessages() {
-  const targets = lineImportPendingRows.filter(row => row.status === 'pending' && row.suggestion === 'archive');
+  const targets = buildLineThreads(lineImportPendingRows)
+    .filter(thread => thread.suggestion === 'archive')
+    .flatMap(thread => thread.rows)
+    .filter(row => row.status === 'pending');
   if (!targets.length) {
     showLineImportAlert('目前沒有「建議封存」的待分類訊息。', 'info');
     return;
@@ -923,7 +932,7 @@ async function archiveSuggestedLineMessages() {
     }
     renderLinePendingMessages();
     updateLineImportStats();
-    showLineImportAlert(`已封存 ${ids.length} 筆客套話訊息。`, 'success');
+    showLineImportAlert(`已封存 ${ids.length} 筆建議封存的訊息。`, 'success');
   } catch (error) {
     showLineImportAlert(`批次封存失敗：${error.message || error}`, 'error');
   } finally {
@@ -943,24 +952,32 @@ function applyLineSenderMappingToRows(senderId) {
 }
 
 async function handleLineCaseCreated(caseId) {
-  const lineMessageId = window._lineImportContext?.lineMessageId;
+  const context = window._lineImportContext;
+  const lineMessageId = context?.lineMessageId;
   if (!lineMessageId) return;
-  const row = lineImportPendingRows.find(item => item.id === lineMessageId);
-  if (!row) return;
-  const previousStatus = row.status;
-  const previousCaseId = row.case_id;
-  row.case_id = caseId;
-  row.status = 'linked';
-  const saved = await persistLinePendingPatch(row.id, { case_id: caseId, status: 'linked' });
-  if (!saved) {
-    row.case_id = previousCaseId;
-    row.status = previousStatus;
-    showLineImportAlert(`案件 ${caseId} 已建立，但 LINE 待分類狀態未能儲存。`, 'error');
-    return;
+  const ids = Array.isArray(context.lineMessageIds) && context.lineMessageIds.length ? context.lineMessageIds : [lineMessageId];
+  const rows = ids.map(id => lineImportPendingRows.find(item => item.id === id)).filter(Boolean);
+  if (!rows.length) return;
+  let failed = 0;
+  for (const row of rows) {
+    const previousStatus = row.status;
+    const previousCaseId = row.case_id;
+    row.case_id = caseId;
+    row.status = 'linked';
+    const saved = await persistLinePendingPatch(row.id, { case_id: caseId, status: 'linked' });
+    if (!saved) {
+      row.case_id = previousCaseId;
+      row.status = previousStatus;
+      failed += 1;
+    }
   }
   renderLinePendingMessages();
   updateLineImportStats();
-  showLineImportAlert(`已將 LINE 訊息連結到案件 ${caseId}。`, 'success');
+  if (failed) {
+    showLineImportAlert(`案件 ${caseId} 已建立，但有 ${failed} 則 LINE 訊息狀態未能儲存。`, 'error');
+    return;
+  }
+  showLineImportAlert(rows.length > 1 ? `已將這段對話的 ${rows.length} 則 LINE 訊息連結到案件 ${caseId}。` : `已將 LINE 訊息連結到案件 ${caseId}。`, 'success');
   window._lineImportContext = null;
 }
 
@@ -1165,4 +1182,137 @@ function applyLineGroupRules(rows) {
       row.suggest_reason = '群組：不是系統或設備問題，建議封存';
     });
   });
+}
+
+
+// ===== 同一段對話併成一列（2026-12-15）=====
+// 同一個群組（或同一位 1 對 1 客戶）間隔 2 小時內的訊息，算同一段對話。
+const LINE_THREAD_GAP_MINUTES = 120;
+let lineThreadByRowId = new Map();
+
+function buildLineThreads(rows) {
+  const byKey = new Map();
+  rows.forEach(row => {
+    const key = `${row.status}|${row.line_key || row.id}`;
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(row);
+  });
+  const threads = [];
+  byKey.forEach(list => {
+    list.sort((a, b) => (lineTimeMs(a.received_at_raw) ?? 0) - (lineTimeMs(b.received_at_raw) ?? 0));
+    let current = null;
+    let lastMs = null;
+    list.forEach(row => {
+      const ms = lineTimeMs(row.received_at_raw);
+      if (!current || ms == null || lastMs == null || ms - lastMs > LINE_THREAD_GAP_MINUTES * 60000) {
+        current = { rows: [] };
+        threads.push(current);
+      }
+      current.rows.push(row);
+      if (ms != null) lastMs = ms;
+    });
+  });
+  lineThreadByRowId = new Map();
+  threads.forEach(thread => {
+    thread.lead = thread.rows[0];
+    thread.last = thread.rows[thread.rows.length - 1];
+    thread.id = thread.lead.id;
+    const suggestions = thread.rows.map(row => row.suggestion);
+    thread.suggestion = suggestions.includes('case') ? 'case' : suggestions.includes('review') ? 'review' : 'archive';
+    thread.rows.forEach(row => lineThreadByRowId.set(row.id, thread));
+  });
+  threads.sort((a, b) => (lineTimeMs(b.last.received_at_raw) ?? 0) - (lineTimeMs(a.last.received_at_raw) ?? 0));
+  return threads;
+}
+
+function getLineThreadForRow(id) {
+  if (!lineThreadByRowId.has(id)) buildLineThreads(lineImportPendingRows);
+  return lineThreadByRowId.get(id) || null;
+}
+
+function buildLineThreadRow(thread) {
+  const row = thread.lead;
+  const count = thread.rows.length;
+  if (count === 1) return buildLineImportRow({ ...row, suggestion: thread.suggestion });
+  const firstText = (thread.rows.find(item => !String(item.raw_message || '').startsWith('{')) || row).raw_message || '';
+  const preview = firstText.length > 60 ? `${firstText.slice(0, 60)}...` : firstText;
+  const canCreate = thread.rows.some(item => item.status === 'pending' || item.status === 'error');
+  const canArchive = thread.rows.some(item => item.status !== 'archived');
+  const actions = [
+    `<button class="btn btn-outline btn-sm" onclick="openLineMessageDetail('${escapeHtml(row.id)}')">詳細</button>`,
+    canCreate ? `<button class="btn btn-primary btn-sm" onclick="createCaseFromLineMessage('${escapeHtml(row.id)}')">建立案件</button>` : '',
+    canArchive ? `<button class="btn btn-outline btn-sm" onclick="archiveLineThread('${escapeHtml(row.id)}')">封存</button>` : ''
+  ].filter(Boolean).join(' ');
+  const timeText = thread.last.received_at && thread.last.received_at !== row.received_at
+    ? `${row.received_at || '-'} ～ ${String(thread.last.received_at).slice(-8)}`
+    : (row.received_at || '-');
+  return `
+    <tr>
+      <td>${escapeHtml(row.sender_name)}</td>
+      <td>${buildLineCompanyCell(row)}</td>
+      <td>${escapeHtml(preview)} <span class="line-thread-count">＋${count - 1} 則</span></td>
+      <td>${buildLineSuggestBadge(thread.suggestion)}</td>
+      <td>${escapeHtml(timeText)}</td>
+      <td>${buildLineStatusBadge(row.status)}${buildLineReplyBadge({ ...thread.last, suggestion: thread.suggestion })}</td>
+      <td>${buildLineWarningBadge(row.duplicate_warning)}</td>
+      <td>${actions}</td>
+    </tr>
+  `;
+}
+
+function buildLineThreadCaseDescription(rows) {
+  const lead = rows[0];
+  const lines = [
+    `LINE 客戶：${lead.sender_name || '-'}`,
+    lead.mapped_company ? `公司對應：${lead.mapped_company}` : '',
+    lead.mapped_contact ? `聯絡人：${lead.mapped_contact}` : '',
+    lead.received_at ? `進線時間：${lead.received_at}` : ''
+  ].filter(Boolean);
+  lines.push('', `【LINE 對話，共 ${rows.length} 則】`);
+  rows.forEach(item => {
+    lines.push(`${formatLineClock(item.received_at_raw)} ${item.raw_message || ''}`);
+  });
+  const key = lead.line_key;
+  const firstMs = lineTimeMs(lead.received_at_raw);
+  const lastMs = lineTimeMs(rows[rows.length - 1].received_at_raw);
+  const replies = (lineOaRepliesByKey.get(key) || []).filter(reply => {
+    const ms = lineTimeMs(reply.replied_at);
+    return ms != null && firstMs != null && lastMs != null && ms >= firstMs && ms <= lastMs + LINE_THREAD_GAP_MINUTES * 60000;
+  });
+  if (replies.length) {
+    lines.push('', '【客服回覆】');
+    replies.forEach(reply => lines.push(`${formatLineClock(reply.replied_at)} ${reply.reply_text || ''}`));
+  }
+  return lines.join('\n');
+}
+
+async function archiveLineThread(id) {
+  const thread = getLineThreadForRow(id);
+  const rows = (thread ? thread.rows : lineImportPendingRows.filter(row => row.id === id)).filter(row => row.status !== 'archived');
+  if (!rows.length) return;
+  if (rows.length === 1) {
+    await updateLinePendingStatus(rows[0].id, 'archived');
+    return;
+  }
+  if (!confirm(`要把這段對話的 ${rows.length} 則訊息一起封存嗎？（之後可在「已封存」找回）`)) return;
+  setLineImportLoading(true, '封存中...');
+  try {
+    const ids = rows.map(row => row.id);
+    if (lineImportStorageMode === 'remote' && typeof sbFetch === 'function') {
+      const chunk = ids.map(encodeURIComponent).join(',');
+      await sbFetch(`line_messages?id=in.(${chunk})`, { method: 'PATCH', body: JSON.stringify({ status: 'archived' }) });
+      if (typeof logActivity === 'function') await logActivity(null, 'LINE對話封存', `${rows[0].sender_name || ''} ${ids.length} 筆`);
+    }
+    rows.forEach(row => { row.status = 'archived'; });
+    if (lineImportStatusFilter === 'pending') {
+      lineImportPendingRows = lineImportPendingRows.filter(row => row.status === 'pending');
+    }
+    renderLinePendingMessages();
+    updateLineImportStats();
+    showLineImportAlert(`已封存這段對話的 ${ids.length} 則訊息。`, 'success');
+  } catch (error) {
+    showLineImportAlert(`封存失敗：${error.message || error}`, 'error');
+  } finally {
+    setLineImportLoading(false);
+  }
 }
