@@ -92,3 +92,5 @@ tr:hover td{background:var(--row-hover);}
 .home-sub{font-size:11px;color:var(--text3);}
 .home-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;}
 @media (max-width:1100px){.home-two{grid-template-columns:1fr;}}
+.sidenav{overflow-x:hidden;}
+.sidenav-logo{font-size:17px;white-space:normal;line-height:1.35;letter-spacing:.5px;}

@@ -279,7 +279,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 @media (max-width:1100px){.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
-<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-1">
+<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-2">
 </head>
 <body class="auth-locked">
 
@@ -754,10 +754,10 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
   rows[rows.length-1].date=today+'T07:40:00';rows[rows.length-1].status='客服處理中';
   const lineNames=['範例物流群組','範例冷鏈群組','王先生','範例客運群組','陳小姐','範例環保群組','範例貨運群組','林先生','範例通運群組','範例快遞群組'];
   const lineText=['車機一直離線，麻煩幫忙看','溫度報表收不到','發票抬頭要改','鏡頭畫面黑掉','請問明天可以來裝機嗎','地磅資料沒有回傳','謝謝，已經恢復了','','司機說 GPS 位置跳來跳去','APP 登不進去'];
-  const lineRows=lineNames.map((name,i)=>{const isGroup=name.includes('群組');return {received_at:new Date(Date.now()-i*47*60000).toISOString(),group_id:isGroup?'G'+i:null,group_name:isGroup?name:null,sender_id:'U'+i,sender_name:name,normalized_message:lineText[i]};});
+  const lineRows=lineNames.map((name,i)=>{const isGroup=name.includes('群組');return {received_at:new Date(Date.now()-i*4*60000).toISOString(),group_id:isGroup?'G'+i:null,group_name:isGroup?name:null,sender_id:'U'+i,sender_name:name,normalized_message:lineText[i]};});
   window.addEventListener('load',()=>{
     sbFetch=async path=>String(path).startsWith('line_messages')?lineRows:[];
-    loadRecords=async()=>{records=rows;applyFilters();renderDailyTodo();};
+    loadRecords=async()=>{records=rows;document.getElementById('totalCount').textContent=rows.length;applyFilters();renderDailyTodo();};
     showAppAfterLogin();
     document.getElementById('authUserLabel').textContent='示意頁：範例資料';
     loadRecords();
