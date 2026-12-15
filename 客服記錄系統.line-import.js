@@ -1116,29 +1116,29 @@ async function renderLineConversation(row) {
 
 // ===== 群組規則（2026-12-15 宗悌）=====
 // 榮福群組：問題都要記錄，不自動封存（客套話照舊）。
-// 奇雲 SWIFT 群組：同事和客戶的往來先建議封存；但只要是反應系統問題，
-// 或是工程師和客戶在談異常（包含異常之後的回覆，例如「今晨正常」），就要記錄、不封存。
-// 只看系統／異常，不看發票、報價、施工這些（奇雲那邊自己處理）
-const LINE_SWIFT_SYSTEM_PATTERN = /(故障|異常|不能用|無法|壞了|離線|斷線|錯誤|當機|卡住|跑不|跳出|系統|平台|地磅|辨識|查核|資料|報表|數據|正常|恢復|重開|重啟|重傳|重跑|上傳|連線|網路|攝影機|相機|鏡頭|車牌|登入|帳號|密碼)/i;
-const LINE_SWIFT_FOLLOWUP_MINUTES = 120;
+// 其餘群組：先建議封存；但只要是反應系統／設備問題、有 @富立提、有車號，
+// 或是工程師和客戶在談異常（包含異常之後的短回覆，例如「今晨正常」），就要記錄、不封存。
+// 發票、報價、施工這類往來不算。
+const LINE_RONGFU_GROUP_IDS = ['C8617e3477b023877a1ff0a5dd39e9777'];
+const LINE_GROUP_SYSTEM_PATTERN = /(故障|異常|不能用|無法|壞了|壞掉|離線|斷線|沒訊號|沒有訊號|沒畫面|沒有畫面|黑屏|不亮|錯誤|當機|卡住|跑不|跳出|系統|平台|地磅|辨識|查核|資料|報表|數據|正常|恢復|重開|重啟|重傳|重跑|上傳|連線|網路|攝影機|相機|鏡頭|主機|車機|設備|GPS|定位|溫度|影像|畫面|行車|報修|維修|叫修|拆機|拆除|移機|登入|帳號|密碼|富立提|fleetivity)/i;
+const LINE_GROUP_FOLLOWUP_MINUTES = 120;
 
 function getLineGroupKind(row) {
   if (!row.group_id) return '';
   const name = String(row.group_name || lineOaChatsByKey.get(row.group_id)?.chat_name || '');
-  if (/榮福/.test(name)) return 'rongfu';
-  if (/奇雲/.test(name) && /SWIFT/i.test(name)) return 'swift';
-  return '';
+  if (LINE_RONGFU_GROUP_IDS.includes(row.group_id) || /榮福/.test(name)) return 'rongfu';
+  return 'other';
 }
 
 function isLineSystemIssueText(text) {
   const value = String(text || '');
-  return LINE_SWIFT_SYSTEM_PATTERN.test(value);
+  return LINE_GROUP_SYSTEM_PATTERN.test(value) || !!extractLinePlate(value);
 }
 
 function applyLineGroupRules(rows) {
   const byGroup = new Map();
   rows.forEach(row => {
-    if (getLineGroupKind(row) !== 'swift') return;
+    if (getLineGroupKind(row) !== 'other') return;
     if (!byGroup.has(row.group_id)) byGroup.set(row.group_id, []);
     byGroup.get(row.group_id).push(row);
   });
@@ -1151,18 +1151,18 @@ function applyLineGroupRules(rows) {
       if (text.startsWith('{')) return; // 圖片／貼圖照舊待看
       if (isLineSystemIssueText(text)) {
         if (row.suggestion !== 'case') row.suggestion = 'review';
-        row.suggest_reason = '奇雲群組：跟系統或異常有關，要記錄';
+        row.suggest_reason = '群組：跟系統、設備或異常有關，要記錄';
         lastIssueMs = ms;
         return;
       }
       const compact = text.replace(/\s+/g, '');
-      if (lastIssueMs != null && ms != null && ms - lastIssueMs <= LINE_SWIFT_FOLLOWUP_MINUTES * 60000 && compact.length <= 40 && !LINE_COURTESY_PATTERN.test(compact)) {
+      if (lastIssueMs != null && ms != null && ms - lastIssueMs <= LINE_GROUP_FOLLOWUP_MINUTES * 60000 && compact.length <= 40 && !LINE_COURTESY_PATTERN.test(compact)) {
         row.suggestion = 'review';
-        row.suggest_reason = '奇雲群組：接在異常討論後面的回覆，要記錄';
+        row.suggest_reason = '群組：接在異常討論後面的回覆，要記錄';
         return;
       }
       row.suggestion = 'archive';
-      row.suggest_reason = '奇雲群組：不是系統問題，建議封存';
+      row.suggest_reason = '群組：不是系統或設備問題，建議封存';
     });
   });
 }
