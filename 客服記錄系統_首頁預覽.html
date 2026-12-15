@@ -7,7 +7,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/themes/dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/flatpickr.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/flatpickr/4.6.13/l10n/zh-tw.js"></script>
 <style>
@@ -279,12 +278,13 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 @media (max-width:1100px){.home-cards{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
+<link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261215-1">
 </head>
 <body class="auth-locked">
 
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <div class="auth-title">客服案件管理系統</div>
+    <div class="auth-title">🫖 客服案件管理系統</div>
     <div class="auth-sub">請使用客服帳號登入。</div>
     <form class="auth-form" id="authForm">
       <div class="fgr">
@@ -303,7 +303,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 
 <div class="app app-shell">
   <nav class="sidenav">
-    <div class="sidenav-logo">⚡ 客服案件管理系統</div>
+    <div class="sidenav-logo">🫖 客服案件管理系統</div>
     <div class="sidenav-sub">首頁預覽版<span class="preview-flag">預覽</span></div>
     <button class="tab-btn" data-view="records" onclick="switchView('records',this)">📋 案件列表</button>
     <button class="tab-btn" data-view="analytics" onclick="switchView('analytics',this)">📊 分析報表</button>
@@ -328,7 +328,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
   <div class="home-shell">
     <div class="home-head">
       <div>
-        <div class="home-title">今日作業</div>
+        <div class="home-title" id="homeTitle">早安呀 ☀️ 今天要處理的事</div>
         <div class="home-date" id="homeDate"></div>
       </div>
       <div class="action-group">
@@ -337,19 +337,28 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
         <button class="btn btn-primary btn-sm" onclick="openNewForm()">＋ 新增案件</button>
       </div>
     </div>
-    <div class="home-cards" id="homeCards"></div>
-    <div class="home-panel">
-      <div class="home-panel-head">
-        <div class="home-panel-title">優先處理</div>
-        <div class="home-panel-info" id="homePriorityInfo"></div>
+    <div class="home-projects" id="homeProjects"></div>
+    <div class="home-group-title">今天</div>
+    <div class="home-cards" id="homeCardsToday"></div>
+    <div class="home-group-title">未結案卡在誰那裡</div>
+    <div class="home-cards" id="homeCardsHolder"></div>
+    <div class="home-two">
+      <div class="home-panel">
+        <div class="home-panel-head">
+          <div class="home-panel-title">✨ 今天要處理</div>
+          <div class="home-panel-info" id="homeTodayInfo"></div>
+        </div>
+        <div style="overflow-x:auto"><table><tbody id="homeTodayBody"></tbody></table></div>
+        <div id="homeTodayEmpty" class="es" style="display:none">今天還沒有新案件或 LINE 訊息</div>
       </div>
-      <div style="overflow-x:auto">
-        <table>
-          <thead><tr><th>原因</th><th>編號</th><th>公司名稱</th><th>問題</th><th>處理狀態</th><th>負責人員</th><th>已過</th></tr></thead>
-          <tbody id="homePriorityBody"></tbody>
-        </table>
+      <div class="home-panel">
+        <div class="home-panel-head">
+          <div class="home-panel-title">🐢 要追的舊案</div>
+          <div class="home-panel-info" id="homeOldInfo"></div>
+        </div>
+        <div style="overflow-x:auto"><table><tbody id="homeOldBody"></tbody></table></div>
+        <div id="homeOldEmpty" class="es" style="display:none">沒有超過 7 天的未結案 🎉</div>
       </div>
-      <div id="homePriorityEmpty" class="es" style="display:none">目前沒有需要優先處理的案件</div>
     </div>
   </div>
 </div>
@@ -722,7 +731,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.import.js?v=20261021-lize"></script>
 <script src="./客服記錄系統.line-import.js?v=20261215-1"></script>
 <script src="./客服記錄系統.todo.js?v=20261215-1"></script>
-<script src="./客服記錄系統.home.js?v=20261214-1"></script>
+<script src="./客服記錄系統.home.js?v=20261215-1"></script>
 <script src="./客服記錄系統.batch.js?v=20260513-1"></script>
 <script src="./客服記錄系統.actions.js?v=20260725-3"></script>
 <script src="./客服記錄系統.report-tools.js?v=20260928-v2"></script>

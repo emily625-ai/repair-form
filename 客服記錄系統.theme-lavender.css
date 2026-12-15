@@ -1,0 +1,94 @@
+/* 薰衣草奶茶配色（淺色、活潑可愛版）。目前只有首頁預覽頁載入。 */
+:root{--bg:#f8f5fd;--surface:#ffffff;--surface2:#f1ebfb;--border:#e2d8f3;--accent:#8a6ad8;--accent2:#6d50b8;--accent-soft:#efe8fc;--milk:#f6e7d6;--milk-text:#6b4a2e;--green:#15803d;--yellow:#b45309;--red:#dc2626;--orange:#c2410c;--purple:#b0559c;--text:#352c48;--text2:#62577a;--text3:#8f85a6;--input:#ffffff;--row-hover:#f7f2ff;--th:#f1ebfb;--th-text:#4b3f66;
+  --tint-blue:#f4effd;--tint-red:#fff0f2;--tint-amber:#fbf2e7;--tint-green:#eef8f1;--tint-purple:#fbeef8;color-scheme:light;}
+body{background:var(--bg);color:var(--text);}
+.auth-gate{background:radial-gradient(circle at top left,rgba(138,106,216,.16),transparent 40%),var(--bg);}
+.auth-card{background:#fff;border:2px solid var(--border);border-radius:24px;box-shadow:0 12px 40px rgba(138,106,216,.15);}
+.auth-message{background:var(--surface2);}
+.auth-message[data-type="error"]{color:#b91c1c;background:#fff0f2;border-color:#f6c2cc;}
+
+/* 版面外框 */
+.sidenav{background:var(--surface2);border-right:1px solid var(--border);}
+.sidenav-logo{color:var(--accent);}
+.sidenav .tab-btn{border-radius:999px;color:var(--text2);}
+.sidenav .tab-btn.active{background:var(--milk);color:var(--milk-text);}
+.sidenav .tab-btn:hover:not(.active){background:#fff;color:var(--text);}
+.preview-flag{color:#fff;background:var(--accent);}
+.topbar,.toolbar,.pagination,.analytics-toolbar{background:#fff;}
+#dailyTodo{background:var(--surface2)!important;}
+.todo-chip{background:#fff;border:1px solid var(--border);border-radius:999px;font-weight:600;}
+
+/* 按鈕和輸入框 */
+.btn{border-radius:999px;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent2);}
+.btn-primary:hover{background:#9a7de0;}
+.btn-outline{background:#fff;border:2px solid var(--border);color:var(--text2);}
+.btn-green{background:#eef8f1;border:1px solid #bfe3cb;color:var(--green);}
+.search-box input,select,input[type=date],input[type=datetime-local],.fi,.dd,.line-detail-message{background:var(--input);color:var(--text);border-color:var(--border);}
+.search-box input:focus,select:focus,input[type=date]:focus,input[type=datetime-local]:focus{box-shadow:0 0 0 3px rgba(138,106,216,.18);}
+.overdue-toggle{background:#fff;}
+.overdue-toggle.active{background:#fff4ec;}
+.page-btn{background:#fff;}
+
+/* 表格 */
+th{background:var(--th);color:var(--th-text);}
+tr:hover td{background:var(--row-hover);}
+.occ tr:hover td{background:var(--row-hover);}
+.highlight{background:rgba(138,106,216,.25);}
+.filter-summary{color:var(--accent2)!important;}
+
+/* 狀態標籤：淺底上看得清楚的顏色 */
+.badge-待專案交接{background:#f1ebfb;color:#6d50b8;}
+.badge-轉派工程師{background:#fbeef8;color:var(--purple);}
+.badge-待派工{background:#fbf2e7;color:var(--yellow);}
+.badge-轉派技師{background:#fdf3e1;color:var(--yellow);}
+.badge-待客戶確認{background:#e8f4fb;color:#0369a1;}
+.badge-客服處理中{background:var(--accent-soft);color:var(--accent2);}
+
+/* 視窗 */
+.modal{border-radius:22px;border:2px solid var(--border);}
+.modal-overlay{background:rgba(53,44,72,.35);}
+.di{background:var(--surface2);border-radius:12px;}
+.pt{background:var(--accent-soft);border-color:var(--border);}
+
+/* 分析報表：用同一套顏色 */
+#view-analytics{--bg:#f8f5fd;--surface:#fff;--surface2:#f1ebfb;--border:#e2d8f3;--accent:#8a6ad8;--accent2:#6d50b8;--green:#15803d;--yellow:#b45309;--red:#dc2626;--orange:#c2410c;--purple:#b0559c;--text:#352c48;--text2:#62577a;--text3:#8f85a6;}
+#view-analytics tr:hover td{background:var(--row-hover);}
+.sc,.cc{background:#fff;border:2px solid var(--border);border-radius:20px;}
+
+/* LINE 匯入 */
+.line-import-shell{background:var(--bg);}
+.line-panel{background:#fff;border:2px solid var(--border);border-radius:20px;}
+.line-state-card{background:var(--surface2);border-radius:16px;}
+.line-alert{color:#9a3412;}
+
+/* 首頁 */
+.home-card{background:#fff;border:2px solid var(--border);border-radius:20px;box-shadow:0 3px 0 var(--border);}
+.home-card:hover{border-color:var(--accent);}
+.home-card.tone-blue{background:var(--tint-blue);} .home-card.tone-blue .hc-value{color:var(--accent);}
+.home-card.tone-red{background:var(--tint-red);border-color:#f6c9d2;} .home-card.tone-red .hc-value{color:var(--red);}
+.home-card.tone-amber{background:var(--tint-amber);} .home-card.tone-amber .hc-value{color:var(--yellow);}
+.home-card.tone-green{background:var(--tint-green);} .home-card.tone-green .hc-value{color:var(--green);}
+.home-card.tone-purple{background:var(--tint-purple);} .home-card.tone-purple .hc-value{color:var(--purple);}
+.home-card.tone-muted .hc-value{color:var(--text2);}
+.home-group-title{font-size:13px;font-weight:700;color:var(--text2);margin:0 0 8px;}
+.home-panel{background:#fff;border:2px solid var(--border);border-radius:20px;}
+.home-panel-head{background:var(--surface2);}
+.home-panel table td{border-bottom:1px dashed var(--border);}
+.home-tag.tone-red{background:#fff0f2;color:var(--red);}
+.home-tag.tone-amber{background:#fbf2e7;color:var(--yellow);}
+.home-tag.tone-blue{background:var(--accent-soft);color:var(--accent2);}
+.home-tag.tone-green{background:#eef8f1;color:var(--green);}
+.home-tag.tone-purple{background:#fbeef8;color:var(--purple);}
+.home-tag.tone-gray{background:#f1eef6;color:var(--text2);}
+.home-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;}
+.home-projects{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.home-project{font-family:inherit;font-size:14px;font-weight:700;color:var(--text2);background:#fff;border:2px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.home-project:hover{border-color:var(--accent);}
+.home-project.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent2);}
+.home-project-count{font-size:12px;background:var(--surface2);color:var(--text2);border-radius:999px;padding:0 7px;}
+.home-project.active .home-project-count{background:rgba(255,255,255,.25);color:#fff;}
+.home-muted{color:var(--text3);}
+.home-sub{font-size:11px;color:var(--text3);}
+.home-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;}
+@media (max-width:1100px){.home-two{grid-template-columns:1fr;}}
