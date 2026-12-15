@@ -1,0 +1,26 @@
+-- 2026-12-15 宗悌同意（依序修改第 5 項）：權限規則改寫成只算一次的寫法，誰能看、能改什麼完全不變；另加 2 個索引。
+alter policy activity_log_select_authenticated on public.activity_log using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy activity_log_insert_authenticated on public.activity_log with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy projects_read_authenticated on public.case_projects using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy projects_create_authenticated on public.case_projects with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy cases_select_authenticated on public.cases using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy cases_insert_authenticated on public.cases with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy cases_update_authenticated on public.cases using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs'])) with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_conversations_insert_authenticated on public.line_conversations with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_conversations_select_authenticated on public.line_conversations using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_conversations_update_authenticated on public.line_conversations using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs'])) with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_messages_update_authenticated on public.line_messages using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs'])) with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_messages_insert_authenticated on public.line_messages with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_messages_select_authenticated on public.line_messages using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_oa_chats_write_cs on public.line_oa_chats using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs'])) with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_oa_chats_select_cs on public.line_oa_chats using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_oa_replies_select_cs on public.line_oa_replies using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_sender_company_insert_authenticated on public.line_sender_company with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_sender_company_select_authenticated on public.line_sender_company using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy line_sender_company_update_authenticated on public.line_sender_company using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs'])) with check ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = any (array['admin','cs']));
+alter policy cases_delete_admin on public.cases using ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = 'admin');
+alter policy inv_moves_insert on public.inv_moves with check (inv_is_member() AND (created_by = (select auth.uid())));
+alter policy inv_moves_update on public.inv_moves using (inv_is_admin() OR ((created_by = (select auth.uid())) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7)))) with check (inv_is_admin() OR ((created_by = (select auth.uid())) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7)) AND (move_date <= ((now() AT TIME ZONE 'Asia/Taipei'::text))::date)));
+alter policy inv_moves_delete on public.inv_moves using (inv_is_admin() OR ((created_by = (select auth.uid())) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7))));
+create index if not exists line_oa_replies_oa_chat_id_idx on public.line_oa_replies (oa_chat_id);
+create index if not exists line_oa_replies_reply_to_message_id_idx on public.line_oa_replies (reply_to_message_id);

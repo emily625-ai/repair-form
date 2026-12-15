@@ -1,0 +1,26 @@
+-- 還原 2026-12-15_rls_initplan.sql：把權限規則改回原本寫法、拿掉 2 個索引
+alter policy activity_log_select_authenticated on public.activity_log using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy activity_log_insert_authenticated on public.activity_log with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy projects_read_authenticated on public.case_projects using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy projects_create_authenticated on public.case_projects with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy cases_select_authenticated on public.cases using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy cases_insert_authenticated on public.cases with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy cases_update_authenticated on public.cases using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text])) with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_conversations_insert_authenticated on public.line_conversations with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_conversations_select_authenticated on public.line_conversations using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_conversations_update_authenticated on public.line_conversations using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text])) with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_messages_update_authenticated on public.line_messages using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text])) with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_messages_insert_authenticated on public.line_messages with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_messages_select_authenticated on public.line_messages using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_oa_chats_write_cs on public.line_oa_chats using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text])) with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_oa_chats_select_cs on public.line_oa_chats using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_oa_replies_select_cs on public.line_oa_replies using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_sender_company_insert_authenticated on public.line_sender_company with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_sender_company_select_authenticated on public.line_sender_company using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy line_sender_company_update_authenticated on public.line_sender_company using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text])) with check (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = ANY (ARRAY['admin'::text, 'cs'::text]));
+alter policy cases_delete_admin on public.cases using (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'admin'::text);
+alter policy inv_moves_insert on public.inv_moves with check (inv_is_member() AND (created_by = auth.uid()));
+alter policy inv_moves_update on public.inv_moves using (inv_is_admin() OR ((created_by = auth.uid()) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7)))) with check (inv_is_admin() OR ((created_by = auth.uid()) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7)) AND (move_date <= ((now() AT TIME ZONE 'Asia/Taipei'::text))::date)));
+alter policy inv_moves_delete on public.inv_moves using (inv_is_admin() OR ((created_by = auth.uid()) AND (move_date >= (((now() AT TIME ZONE 'Asia/Taipei'::text))::date - 7))));
+drop index if exists public.line_oa_replies_oa_chat_id_idx;
+drop index if exists public.line_oa_replies_reply_to_message_id_idx;

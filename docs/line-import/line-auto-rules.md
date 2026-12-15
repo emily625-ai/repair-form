@@ -1,6 +1,6 @@
 # LINE 自動處理（第一層）規則
 
-狀態：預覽中（line-auto-preview.html，只讀，不寫資料庫）。正式套用前需使用者確認。
+狀態：預覽頁 line-auto-preview.html 已於 2026-12-15 移除（可從 git 歷史找回）。正式套用前需使用者確認。
 
 規則程式：`客服記錄系統.line-auto.js`（純函式 `LineAuto.decide`）。
 
