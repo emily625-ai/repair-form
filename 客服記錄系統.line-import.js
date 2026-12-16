@@ -597,6 +597,7 @@ function createCaseFromLineMessage(id) {
   if (plateInput) plateInput.value = extractLinePlate(joinedText);
 
   const suggestion = applyLineClassificationSuggestion({ ...row, raw_message: joinedText, normalized_message: normalizeLineMessageText(joinedText) });
+  const v3Suggestion = applyLineV3Suggestion(row, joinedText, companyName);
 
   const statusInput = document.getElementById('fStatus');
   if (statusInput) statusInput.value = '客服處理中';
@@ -607,11 +608,56 @@ function createCaseFromLineMessage(id) {
   window._lineImportContext = { lineMessageId: row.id, lineMessageIds: threadRows.map(item => item.id) };
 
   showLineImportAlert(
-    suggestion
-      ? `已依關鍵字「${suggestion.matchedKeyword}」自動帶入分類「${suggestion.category} / ${suggestion.subcategory}」，請確認是否正確。`
-      : '無法自動判斷分類，請完整選擇分類。',
+    v3Suggestion && v3Suggestion.subcategory
+      ? `已帶入建議分類「${v3Suggestion.category}／${v3Suggestion.subcategory}」（${v3Suggestion.reason}），請確認對不對再存檔。`
+      : (v3Suggestion ? `已帶入專案「${v3Suggestion.project}」，問題分類判斷不出來，請自己選。` : '無法自動判斷分類，請完整選擇分類。'),
     'info'
   );
+}
+
+// 2026-12-16 宗悌：「點建案時你可以帶出建議的分類嗎？」
+// 依群組名稱、公司以前的案件和訊息內容，帶入最新版分類（專案／產品／案件類型／大類／次分類）。只是建議，存檔前由人確認。
+let lineV3SuggestIndex = null;
+let lineV3SuggestIndexSize = -1;
+function applyLineV3Suggestion(row, text, companyName) {
+  if (typeof CaseSuggest === 'undefined' || typeof V3_CLASSIFICATIONS === 'undefined') return null;
+  try {
+    const known = (Array.isArray(records) ? records : []).filter(r => !String(r.classification_note || '').includes('推定'));
+    if (!lineV3SuggestIndex || lineV3SuggestIndexSize !== known.length) {
+      lineV3SuggestIndex = CaseSuggest.buildIndex(known);
+      lineV3SuggestIndexSize = known.length;
+    }
+    const s = CaseSuggest.suggest(text, {
+      table: V3_CLASSIFICATIONS, cases: known, index: lineV3SuggestIndex,
+      company: companyName || '', groupName: row.group_name || ''
+    });
+    if (!s || !s.project) return null;
+    const set = (id, value, after) => {
+      const el = document.getElementById(id);
+      if (!el || !value) return false;
+      if (![...el.options].some(o => o.value === value)) return false;
+      el.value = value;
+      if (after) after();
+      return true;
+    };
+    if (!set('fProject', s.project, () => updateV3Project())) return null;
+    set('fNewProduct', s.product, () => { if (typeof syncProductVisibility === 'function') syncProductVisibility(); updateV2Categories(); });
+    if (s.subcategory) {
+      set('fCaseNature', s.nature, () => updateV2Categories());
+      set('fNewCategory', s.category, () => updateV2Subcategories());
+      set('fNewSubcategory', s.subcategory, () => syncClassificationCode());
+    }
+    const hint = document.getElementById('fClassificationSuggestion');
+    if (hint) {
+      hint.textContent = s.subcategory
+        ? `💡 已帶入建議分類：${s.category}／${s.subcategory}（${s.reason}${s.projectBasis && s.projectBasis !== '預設' ? `；專案依${s.projectBasis}` : ''}）。不對的話直接改。`
+        : `💡 已帶入專案「${s.project}」${s.projectBasis && s.projectBasis !== '預設' ? `（依${s.projectBasis}）` : ''}，問題分類請自己選。`;
+    }
+    return s;
+  } catch (err) {
+    console.warn('建議分類失敗', err);
+    return null;
+  }
 }
 
 function createChildCaseFromLineMessage(id) {
