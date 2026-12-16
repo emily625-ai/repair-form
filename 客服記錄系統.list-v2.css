@@ -1,0 +1,32 @@
+/* 2026-12-16 案件列表改版（搭配 客服記錄系統.list-v2.js）。 */
+.list-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 6px;}
+.list-tab{font-family:inherit;font-size:14px;font-weight:700;color:var(--text2);background:#fff;border:2px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.list-tab:hover{border-color:var(--accent);}
+.list-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 var(--accent2);}
+.list-tab-count{font-size:12px;background:var(--surface2);color:var(--text2);border-radius:999px;padding:0 7px;}
+.list-tab.active .list-tab-count{background:rgba(255,255,255,.25);color:#fff;}
+.list-tab-warn:not(.active) .list-tab-count{background:var(--tint-red,#fff0f2);color:var(--red);}
+.list-v2-main{gap:8px!important;}
+.list-v2-main .search-box{flex:1 1 260px;max-width:420px;}
+.list-v2-main #filterStatus{flex:0 0 auto;min-width:120px;}
+.more-filter-btn.has-active{border-color:var(--accent);color:var(--accent);}
+.more-filter-panel{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:14px;margin-top:2px;}
+.more-filter-item{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--text2);white-space:nowrap;}
+.more-filter-item select{min-width:110px;}
+#filterResultInfo a{color:var(--accent);font-weight:600;}
+.records-table .lv-time{white-space:nowrap;}
+.records-table .lv-sub{font-size:12px;color:var(--text3);margin-top:2px;white-space:nowrap;}
+.lv-company-name{font-size:15px;cursor:pointer;color:var(--accent);white-space:nowrap;}
+.lv-problem{min-width:180px;}
+.prob-cat{font-weight:600;}
+.prob-sep{color:var(--text3);margin:0 2px;}
+.prob-sub{color:var(--text2);}
+.lv-status .badge{white-space:nowrap;}
+.list-invoice-badge{display:inline-block;margin-left:4px;background:var(--tint-red,#fff0f2);color:var(--red);font-size:12px;}
+.lv-handler{white-space:nowrap;}
+.age{font-size:15px;font-weight:700;color:var(--text2);white-space:nowrap;}
+.age-overdue{color:var(--red);}
+.age-warning{color:var(--yellow);}
+.age-closed{font-size:13px;font-weight:600;color:var(--green);}
+.age-note{font-size:11px;color:var(--text3);white-space:nowrap;}
+.muted{color:var(--text3);}
