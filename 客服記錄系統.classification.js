@@ -78,6 +78,17 @@ function syncProductVisibility(){
   const values=[...el.options].map(o=>o.value).filter(Boolean);
   wrap.style.display=(values.length===1&&el.value===values[0])?'none':'';
 }
+// 2026-12-16 宗悌：SWIFT 的次分類取消（「我都選不出來」）。SWIFT 每個大類只留一個次分類，
+// 自動帶入並隱藏；舊案件存的是別的次分類時才顯示。
+function syncSubcategoryVisibility(){
+  const el=document.getElementById('fNewSubcategory');
+  const wrap=el?.closest('.fgr');
+  if(!wrap) return;
+  const values=[...el.options].map(o=>o.value).filter(Boolean);
+  const single=document.getElementById('fProject').value==='SWIFT'&&values.length===1;
+  if(single&&!el.value) el.value=values[0];
+  wrap.style.display=(single&&el.value===values[0])?'none':'';
+}
 function v2Options(id,values,value=''){
   const el=document.getElementById(id);
   el.replaceChildren(new Option('-- 請選擇 --',''),...values.map(v=>new Option(v,v)));
@@ -108,6 +119,7 @@ function updateV2Subcategories(){
   const nature=document.getElementById('fCaseNature').value;
   const items=nature?v3Active(document.getElementById('fNewProduct').value,nature,document.getElementById('fProject').value):[];
   v2Options('fNewSubcategory',items.filter(item=>item.category===document.getElementById('fNewCategory').value).map(item=>item.subcategory));
+  syncSubcategoryVisibility();
   syncClassificationCode();
 }
 function syncClassificationCode(){
@@ -145,6 +157,7 @@ function initializeV2Form(record=null,editing=false){
   v2Options('fCaseNature',v3NaturesFor(record?.project_name),record?.case_nature);
   updateV2Categories();setPreservedSelect('fNewCategory',record?.new_category);
   updateV2Subcategories();setPreservedSelect('fNewSubcategory',record?.new_subcategory);
+  if(record?.new_subcategory||document.getElementById('fProject').value!=='SWIFT') syncSubcategoryVisibility();
   v2Options('fTrackingType',V2_TRACKING,record?.tracking_type);
   document.getElementById('fTrackingTopic').value=record?.tracking_topic||'';
   document.getElementById('fClassificationNote').value=record?.classification_note||'';
