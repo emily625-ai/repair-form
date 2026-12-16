@@ -10,7 +10,6 @@ const HOME_HOLDERS=[
   {key:'客服處理中',label:'你處理中',icon:'🙋',tone:'tone-purple',tag:'tone-purple'},
   {key:'轉派技師',label:'等技師',icon:'🔧',tag:'tone-red'},
   {key:'轉派工程師',label:'等工程師',icon:'💻',tag:'tone-amber'},
-  {key:'待專案交接',label:'等專案交接',icon:'📦',tag:'tone-blue'},
   {key:'待派工',label:'待派工',icon:'📌',tag:'tone-green'},
 ];
 const HOME_CUSTOMER_STATUSES=['待客戶確認','待客戶寄回'];
@@ -61,6 +60,11 @@ function isHomeOldSwift(record){
   return !!dateText && dateText<HOME_SWIFT_START;
 }
 
+// 2026-12-16 宗悌：首頁隱藏「待專案交接」的案件（卡片、清單、專案數字都不算）。案件列表和報表照舊。
+function isHomeHidden(record){
+  return record.status==='待專案交接';
+}
+
 function getHomeHolder(record){
   if(HOME_CUSTOMER_STATUSES.includes(record.status)) return {key:'customer',label:'等客戶',tag:'tone-gray'};
   return HOME_HOLDERS.find(holder=>holder.key===record.status)||{key:'other',label:record.status||'未填',tag:'tone-gray'};
@@ -68,7 +72,7 @@ function getHomeHolder(record){
 
 function getHomeProjectList(){
   const counts=new Map();
-  records.forEach(record=>{
+  records.filter(record=>!isHomeHidden(record)).forEach(record=>{
     const project=getHomeProjectOf(record);
     if(!counts.has(project)) counts.set(project,0);
     if(!isClosedStatus(record.status) && !isHomeOldSwift(record)) counts.set(project,counts.get(project)+1);
@@ -100,7 +104,7 @@ function inHomeProject(record){
 
 function collectHomeStats(){
   const todayText=getHomeTodayText();
-  const scoped=records.filter(inHomeProject);
+  const scoped=records.filter(record=>inHomeProject(record) && !isHomeHidden(record));
   const open=scoped.filter(record=>!isClosedStatus(record.status));
   const tracked=open.filter(record=>!isHomeOldSwift(record));
   const byStatus={};
@@ -139,8 +143,7 @@ function renderHomeCards(stats){
   }
   todayCards.push({key:'overdue',icon:'⏰',label:'逾期未結',value:stats.overdue.length,sub:stats.oldSwift.length||allProjects?'超過 7 天，不含 SWIFT 舊案':'超過 7 天還沒結案',tone:'tone-muted'});
   const holderCards=HOME_HOLDERS.map(holder=>{
-    let sub='';
-    if(holder.key==='待專案交接' && stats.oldSwift.length) sub=`另有 SWIFT 舊案 ${stats.oldSwift.length} 件不追`;
+    const sub='';
     return {key:'status:'+holder.key,icon:holder.icon,label:holder.label,value:stats.byStatus[holder.key]||0,sub,tone:holder.tone||''};
   });
   if(stats.customerWait.length){
