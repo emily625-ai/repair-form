@@ -106,3 +106,8 @@ tr:hover td{background:var(--row-hover);}
 .line-conv-text{white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--text);}
 .line-conv-empty{font-size:12px;color:var(--text3);text-align:center;}
 .line-thread-count{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent2);white-space:nowrap;}
+
+/* 2026-12-16 未回清單：超過 30 分鐘沒處理的對話 */
+.line-row-overdue td{background:#fdecec;}
+.line-overdue-badge{display:inline-block;margin-bottom:4px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--red);color:#fff;white-space:nowrap;}
+.line-state-overdue .line-state-value{color:var(--red);}

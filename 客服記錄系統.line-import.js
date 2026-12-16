@@ -225,15 +225,54 @@ function renderLinePendingMessages() {
   const replyFilter = getLineReplyFilter();
   const visibleThreads = buildLineThreads(lineImportPendingRows)
     .filter(thread => suggestFilter === 'all' || thread.suggestion === suggestFilter)
-    .filter(thread => replyFilter === 'all' || getLineReplyState(thread.last).state === replyFilter);
+    .filter(thread => replyFilter === 'all'
+      || (replyFilter === 'overdue' ? isLineThreadOverdue(thread) : getLineReplyState(thread.last).state === replyFilter));
+  // 超過時間還沒處理的對話排最上面（其餘照時間新到舊）
+  const overdueIds = new Set(visibleThreads.filter(isLineThreadOverdue).map(thread => thread.id));
+  visibleThreads.sort((a, b) => (overdueIds.has(b.id) ? 1 : 0) - (overdueIds.has(a.id) ? 1 : 0));
+  setText('lineOverdueCount', String(buildLineThreads(lineImportPendingRows).filter(isLineThreadOverdue).length));
   if (!visibleThreads.length) {
     tbody.innerHTML = '';
     if (empty) empty.style.display = 'block';
     return;
   }
   if (empty) empty.style.display = 'none';
-  tbody.innerHTML = visibleThreads.map(thread => buildLineThreadRow(thread)).join('');
+  tbody.innerHTML = visibleThreads.map(thread => {
+    const html = buildLineThreadRow(thread);
+    if (!overdueIds.has(thread.id)) return html;
+    return html.replace('<tr>', `<tr class="line-row-overdue" title="超過 ${LINE_OVERDUE_MINUTES} 分鐘還沒處理">`)
+      .replace('<td>', `<td><div class="line-overdue-badge">${escapeHtml(formatLineOverdueAge(thread))}沒處理</div>`);
+  }).join('');
   loadLineImageThumbs(tbody);
+}
+
+// ===== 未回清單（2026-12-16 宗悌：規劃書第 1 步）=====
+// 還沒建案、也沒封存的對話，從第一則訊息算起超過 30 分鐘就標紅、排最上面。
+// 建議封存的（客套話、例行回報、其他群組閒聊）和已同步到客服回覆的不算。
+const LINE_OVERDUE_MINUTES = 30;
+
+function getLineThreadUnhandledStartMs(thread) {
+  const open = thread.rows.filter(row => row.status === 'pending' || row.status === 'error');
+  if (!open.length) return null;
+  const times = open.map(row => lineTimeMs(row.received_at_raw)).filter(ms => ms != null);
+  return times.length ? Math.min(...times) : null;
+}
+
+function isLineThreadOverdue(thread) {
+  if (!thread || thread.suggestion === 'archive') return false;
+  const startMs = getLineThreadUnhandledStartMs(thread);
+  if (startMs == null) return false;
+  if (getLineReplyState(thread.last).state === 'replied') return false;
+  return Date.now() - startMs > LINE_OVERDUE_MINUTES * 60000;
+}
+
+function formatLineOverdueAge(thread) {
+  const startMs = getLineThreadUnhandledStartMs(thread);
+  if (startMs == null) return '';
+  const minutes = Math.floor((Date.now() - startMs) / 60000);
+  if (minutes < 60) return `${minutes} 分鐘`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} 小時`;
+  return `${Math.floor(minutes / 1440)} 天`;
 }
 
 function buildLineImportRow(row) {
