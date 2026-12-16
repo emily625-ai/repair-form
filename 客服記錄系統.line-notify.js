@@ -1,7 +1,7 @@
 // ===== LINE 新訊息電腦通知（2026-12-16 宗悌：規劃書第 1 步「新訊息提醒、例行回報不提醒」）=====
 // 系統開著（分頁在背景也可以）就每分鐘看一次有沒有新的 LINE 訊息，要處理的才跳通知。
 // 不跳：貼圖、客套話（好的／謝謝…）、例行回報（1400開始丟…），以及其他群組裡跟系統或異常無關的訊息。
-// 會跳：一對一對話、榮福群組、其他群組裡反應系統問題或異常的訊息。
+// 會跳：一對一對話、其他群組裡反應系統問題或異常的訊息（榮福等正式接手前不跳）。
 // 只在這台電腦的瀏覽器跳，不會傳任何訊息給客戶，也不用 LINE 的每月則數。
 const LINE_NOTIFY_POLL_MS = 60 * 1000;
 const LINE_NOTIFY_OFF_KEY = 'cs_line_notify_off';
@@ -35,6 +35,7 @@ function lineNotifyShouldAlert(row) {
   if (!text) return false;
   const raw = String(row.raw_message || '').trim();
   const kind = typeof getLineGroupKind === 'function' ? getLineGroupKind(row) : (row.group_id ? 'other' : '');
+  if (kind === 'rongfu' && typeof LINE_RONGFU_ON_HOLD !== 'undefined' && LINE_RONGFU_ON_HOLD) return false; // 榮福等正式接手
   if (raw.startsWith('{')) return kind !== 'other';
   const compact = raw.replace(/\s+/g, '');
   if (typeof LINE_COURTESY_PATTERN !== 'undefined' && compact.length <= 20 && LINE_COURTESY_PATTERN.test(compact)) return false;

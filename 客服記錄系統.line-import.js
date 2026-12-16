@@ -1226,13 +1226,15 @@ async function renderLineConversation(row) {
 
 
 // ===== 群組規則（2026-12-15 宗悌）=====
-// 榮福群組：問題都要記錄，不自動封存（客套話照舊）。
+// 榮福群組：2026-12-16 宗悌改成「先封存，等正式接手再處理」，全部建議封存、不跳通知。
+//   （原本是問題都要記錄；要改回去就把下面 LINE_RONGFU_ON_HOLD 改成 false。）
 // 其餘群組：先建議封存；但只要是反應系統／設備問題、有 @富立提、有車號，
 // 或是工程師和客戶在談異常（包含異常之後的短回覆，例如「今晨正常」），就要記錄、不封存。
 // 發票、報價、施工這類往來不算。
 const LINE_RONGFU_GROUP_IDS = ['C8617e3477b023877a1ff0a5dd39e9777'];
 const LINE_GROUP_SYSTEM_PATTERN = /(故障|異常|不能用|無法|壞了|壞掉|離線|斷線|沒訊號|沒有訊號|沒畫面|沒有畫面|黑屏|不亮|錯誤|當機|卡住|跑不|跳出|系統|平台|地磅|辨識|查核|資料|報表|數據|正常|恢復|重開|重啟|重傳|重跑|上傳|連線|網路|攝影機|相機|鏡頭|主機|車機|設備|GPS|定位|溫度|影像|畫面|行車|報修|維修|叫修|拆機|拆除|移機|登入|帳號|密碼|富立提|fleetivity)/i;
 const LINE_GROUP_FOLLOWUP_MINUTES = 120;
+const LINE_RONGFU_ON_HOLD = true;
 
 function getLineGroupKind(row) {
   if (!row.group_id) return '';
@@ -1249,6 +1251,11 @@ function isLineSystemIssueText(text) {
 function applyLineGroupRules(rows) {
   const byGroup = new Map();
   rows.forEach(row => {
+    if (LINE_RONGFU_ON_HOLD && getLineGroupKind(row) === 'rongfu') {
+      row.suggestion = 'archive';
+      row.suggest_reason = '榮福：等正式接手再處理，先封存';
+      return;
+    }
     if (getLineGroupKind(row) !== 'other') return;
     if (!byGroup.has(row.group_id)) byGroup.set(row.group_id, []);
     byGroup.get(row.group_id).push(row);
