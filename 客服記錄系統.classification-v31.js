@@ -374,7 +374,8 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0362","project":"FMS","product":"GPS","nature":"安裝/維修作業","category":"GPS－施工/維修","subcategory":"換件/調整（非故障）","status":"使用中","mergedInto":null}),
  Object.freeze({"code":"V3-0363","project":"FMS","product":"行車視野","nature":"安裝/維修作業","category":"行車視野－施工/維修","subcategory":"換件/調整（非故障）","status":"使用中","mergedInto":null}),
  Object.freeze({"code":"V3-0364","project":"FMS","product":"冷鏈","nature":"安裝/維修作業","category":"冷鏈－施工/維修","subcategory":"換件/調整（非故障）","status":"使用中","mergedInto":null}),
- Object.freeze({"code":"V3-0365","project":"FMS","product":"雷達","nature":"安裝/維修作業","category":"雷達－施工/維修","subcategory":"換件/調整（非故障）","status":"使用中","mergedInto":null})
+ Object.freeze({"code":"V3-0365","project":"FMS","product":"雷達","nature":"安裝/維修作業","category":"雷達－施工/維修","subcategory":"換件/調整（非故障）","status":"使用中","mergedInto":null}),
+ Object.freeze({"code":"V3-0366","project":"FMS","product":"GPS","nature":"故障/異常","category":"GPS告警","subcategory":"查無告警資料","status":"使用中","mergedInto":null})
 ]);
 const V3_BY_CODE=new Map(V3_CLASSIFICATIONS.map(item=>[item.code,item]));
 function v3Active(product,nature,project="FMS"){return V3_CLASSIFICATIONS.filter(item=>item.status==="使用中"&&item.project===project&&item.product===product&&(!nature||item.nature===nature));}
