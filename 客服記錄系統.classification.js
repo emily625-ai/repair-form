@@ -98,6 +98,8 @@ function updateV3Project(){
 function updateV2Categories(){
   const nature=document.getElementById('fCaseNature').value;
   updateClassificationRouting(null);
+  // 資訊待補一定要寫分類備註，所以選到時自動打開「更多欄位」。
+  if(['其他/待確認','資訊待補'].includes(nature)){const more=document.getElementById('classificationMore');if(more) more.open=true;}
   const items=nature?v3Active(document.getElementById('fNewProduct').value,nature,document.getElementById('fProject').value):[];
   v2Options('fNewCategory',[...new Set(items.map(item=>item.category))]);
   updateV2Subcategories();
@@ -149,6 +151,9 @@ function initializeV2Form(record=null,editing=false){
   // Display the stored code only. Inferring a missing code here would turn an
   // unrelated edit into an implicit classification migration.
   document.getElementById('fClassificationCode').value=record?.classification_code||'';
+  // 「更多欄位」：舊案件有填追蹤類型／主題／備註時自動展開，沒填就收起來。
+  const more=document.getElementById('classificationMore');
+  if(more) more.open=Boolean(record?.tracking_type||record?.tracking_topic||record?.classification_note);
   updateClassificationRouting(V3_BY_CODE.get(record?.classification_code));
   document.getElementById('fV2Confirm').checked=false;
   for(const [id,key] of [['fProduct','product'],['fCategory','category'],['fSubcategory','subcategory'],['fHandler','handler']]){
