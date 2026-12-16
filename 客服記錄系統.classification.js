@@ -69,6 +69,15 @@ function setPreservedSelect(id,value){
   if(![...el.options].some(o=>o.value===value)) el.add(new Option(value+'（歷史值）',value));
   el.value=value;
 }
+// 2026-12-16 宗悌：產品別不要顯示。專案只有一個產品時自動帶入並隱藏；
+// FMS 這類有多個產品的專案，或舊案件存的是別的產品時，才顯示讓她選。
+function syncProductVisibility(){
+  const el=document.getElementById('fNewProduct');
+  const wrap=el?.closest('.fgr');
+  if(!wrap) return;
+  const values=[...el.options].map(o=>o.value).filter(Boolean);
+  wrap.style.display=(values.length===1&&el.value===values[0])?'none':'';
+}
 function v2Options(id,values,value=''){
   const el=document.getElementById(id);
   el.replaceChildren(new Option('-- 請選擇 --',''),...values.map(v=>new Option(v,v)));
@@ -78,7 +87,9 @@ function v2Options(id,values,value=''){
 function updateV3Project(){
   const project=document.getElementById('fProject').value;
   document.getElementById('projectClassificationStatus').textContent=project&&!V3_PROJECT_PRODUCTS[project]?'此專案的產品與問題分類尚待設定，暫時無法新增分類案件。':'';
-  v2Options('fNewProduct',V3_PROJECT_PRODUCTS[project]||[]);
+  const products=V3_PROJECT_PRODUCTS[project]||[];
+  v2Options('fNewProduct',products,products.length===1?products[0]:'');
+  syncProductVisibility();
   const natures=v3NaturesFor(project);
   const current=document.getElementById('fCaseNature').value;
   v2Options('fCaseNature',natures,natures.includes(current)?current:'');
@@ -124,10 +135,11 @@ function suggestV2Classification(){
 function initializeV2Form(record=null,editing=false){
   v2Original=editing?record:null;
   const hint=document.getElementById('fClassificationSuggestion');
-  if(hint) hint.textContent='先選專案、產品與案件類型，再依實際症狀分類；追蹤類型獨立填寫。';
+  if(hint) hint.textContent='先選專案與案件類型，再依實際症狀分類；追蹤類型可不填。';
   v2Options('fProject',projectNames(),record?.project_name||'');
   updateV3Project();
   setPreservedSelect('fNewProduct',record?.new_product);
+  syncProductVisibility();
   v2Options('fCaseNature',v3NaturesFor(record?.project_name),record?.case_nature);
   updateV2Categories();setPreservedSelect('fNewCategory',record?.new_category);
   updateV2Subcategories();setPreservedSelect('fNewSubcategory',record?.new_subcategory);

@@ -660,7 +660,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
           </select></div>
         <div class="fgr" id="fCompanyNewGroup" style="display:none"><div class="flb">新客戶名稱</div><input type="text" id="fCompanyNew" class="fi" placeholder="輸入新客戶名稱"></div>
         <div class="fgr"><div class="flb">車牌</div><input type="text" id="fPlate" class="fi" placeholder="選填"></div>
-        <div class="fgr full"><div class="flb">分類</div><div id="fClassificationSuggestion" style="font-size:12px;color:var(--accent2);margin-top:3px">先選專案、產品與案件類型，再依實際症狀分類；追蹤類型獨立填寫。</div></div><div class="fgr"><label class="flb" for="fProject">專案</label><select id="fProject" class="fi" onchange="updateV3Project()"></select><button type="button" class="btn" onclick="toggleProjectCreate()" style="margin-top:6px">＋ 新增專案</button></div>
+        <div class="fgr full"><div class="flb">分類</div><div id="fClassificationSuggestion" style="font-size:12px;color:var(--accent2);margin-top:3px">先選專案與案件類型，再依實際症狀分類；追蹤類型可不填。</div></div><div class="fgr"><label class="flb" for="fProject">專案</label><select id="fProject" class="fi" onchange="updateV3Project()"></select><button type="button" class="btn" onclick="toggleProjectCreate()" style="margin-top:6px">＋ 新增專案</button></div>
 <div class="fgr full" id="projectCreateBox" hidden><label class="flb" for="newProjectName">新專案名稱</label><input id="newProjectName" class="fi" maxlength="80" placeholder="輸入專案名稱"><button type="button" class="btn" id="saveProjectButton" onclick="createSharedProject()">儲存專案</button><button type="button" class="btn" onclick="toggleProjectCreate()">取消</button><div id="projectCreateMessage" role="status" aria-live="polite"></div></div>
 <div class="fgr full" id="projectClassificationStatus" role="status" style="color:var(--orange)"></div><div class="fgr"><label class="flb" for="fNewProduct">產品別</label><select id="fNewProduct" class="fi" onchange="updateV2Categories()"></select></div>
 <div class="fgr"><label class="flb" for="fCaseNature">案件類型</label><select id="fCaseNature" class="fi" onchange="updateV2Categories()"></select></div>
@@ -730,7 +730,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 
 <script src="./客服記錄系統.config.js?v=20260922-1"></script>
 <script src="./客服記錄系統.classification-v31.js?v=20261215-fms2"></script>
-<script src="./客服記錄系統.classification.js?v=20261215-hide-confirm"></script>
+<script src="./客服記錄系統.classification.js?v=20261216-hide-product"></script>
 <script src="./客服記錄系統.core.js?v=20261215-handover"></script>
 <script src="./客服記錄系統.data.js?v=20261215-1"></script>
 <script src="./客服記錄系統.auth.js?v=20260725-2"></script>
