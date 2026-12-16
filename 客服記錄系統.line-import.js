@@ -1107,9 +1107,11 @@ async function renderLineConversation(row) {
       ? `group_id=eq.${encodeURIComponent(key)}`
       : `sender_id=eq.${encodeURIComponent(key)}&group_id=is.null`;
     const msgs = await sbFetch(`line_messages?select=id,sender_name,raw_message,received_at&${keyFilter}&received_at=gte.${encodeURIComponent(from)}&received_at=lte.${encodeURIComponent(to)}&order=received_at.asc&limit=200`);
+    // 2026-12-16 宗悌：對話裡的圖片也顯示（有存到的就顯示縮圖，點了看大圖）
     const items = (msgs || []).map(msg => ({
       who: 'customer', id: msg.id, at: msg.received_at,
-      text: formatLineMessagePreview(msg.raw_message || '')
+      text: formatLineMessagePreview(msg.raw_message || ''),
+      image: buildLineImageThumb({ original_raw_message: msg.raw_message || '' }, 'small')
     }));
     (lineOaRepliesByKey.get(key) || []).forEach(reply => {
       const ms = lineTimeMs(reply.replied_at);
@@ -1126,9 +1128,10 @@ async function renderLineConversation(row) {
     box.innerHTML = items.map(item => `
       <div class="line-conv-item ${item.who === 'oa' ? 'line-conv-oa' : ''} ${item.id === row.id ? 'line-conv-current' : ''}">
         <div class="line-conv-meta">${item.who === 'oa' ? '客服回覆' : '客戶'} · ${escapeHtml(formatLineClock(item.at))}</div>
-        <div class="line-conv-text">${escapeHtml(item.text || '-')}</div>
+        ${item.image ? `<div class="line-conv-text">${item.image}</div>` : `<div class="line-conv-text">${escapeHtml(item.text || '-')}</div>`}
       </div>`).join('') +
       `<div class="line-conv-empty">${synced ? `客服回覆同步到 ${escapeHtml(formatLineClock(synced.last_synced_at))}` : '這個對話的客服回覆還沒同步過'}</div>`;
+    loadLineImageThumbs(box);
     const current = box.querySelector('.line-conv-current');
     if (current) current.scrollIntoView({ block: 'nearest' });
   } catch (error) {
