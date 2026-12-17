@@ -320,14 +320,15 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 .records-table.list-v2-table th.lv-time{width:150px;}
 .records-table.list-v2-table .lv-sub{font-size:11px;}
 .records-table.list-v2-table th.lv-company{width:140px;}
-.records-table.list-v2-table .lv-company-name{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}
+.records-table.list-v2-table .lv-company-name{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}
 .records-table.list-v2-table th.lv-problem{width:auto;}
-.records-table.list-v2-table th.lv-status{width:130px;}
-.records-table.list-v2-table th.lv-handler{width:76px;}
+.records-table.list-v2-table th.lv-status{width:120px;}
+.records-table.list-v2-table th.lv-handler{width:70px;}
 .records-table.list-v2-table th.lv-age{width:76px;}
 .records-table.list-v2-table th.lv-actions{width:1%;}
 .records-table.list-v2-table .lv-actions .row-actions{flex-wrap:nowrap;white-space:nowrap;gap:4px;}
 .records-table.list-v2-table .lv-actions .btn-sm{padding:3px 10px;font-size:13px;}
+.records-table.list-v2-table .prob-cat,.records-table.list-v2-table .prob-sub{white-space:nowrap;}
 </style>
 
 
@@ -434,7 +435,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
         <th class="lv-time">進線</th><th class="lv-company">公司</th><th class="lv-problem">問題</th><th class="lv-status">狀態</th><th class="lv-handler">處理人</th><th class="lv-age">已經幾天</th><th class="lv-actions">操作</th></tr></thead>
         <tbody id="tableBody"><tr class="" data-idx="0">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="0" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-17 00:35:00"><div>1 小時前</div><div class="lv-sub mono">20261217-001 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-17 00:37:00"><div>1 小時前</div><div class="lv-sub mono">20261217-001 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(0)" title="測試公司一｜點一下查看歷史案件">測試公司一</strong><div class="lv-sub">AAA-0001</div></td>
       <td class="lv-problem"><span class="prob-cat">SWIFT－硬體</span><span class="prob-sep">／</span><span class="prob-sub">硬體異常</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -450,7 +451,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="1">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="1" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-16 02:35:00"><div>23 小時前</div><div class="lv-sub mono">20261217-002 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-16 02:37:00"><div>23 小時前</div><div class="lv-sub mono">20261217-002 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(1)" title="測試二｜點一下查看歷史案件">測試二</strong></td>
       <td class="lv-problem"><span class="prob-cat">SWIFT－軟體</span><span class="prob-sep">／</span><span class="prob-sub">軟體異常</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -466,7 +467,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="2">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="2" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-16 02:35:00"><div>23 小時前</div><div class="lv-sub mono">20261217-003 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-16 02:37:00"><div>23 小時前</div><div class="lv-sub mono">20261217-003 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(2)" title="測試三｜點一下查看歷史案件">測試三</strong><div class="lv-sub">BBB-0002</div></td>
       <td class="lv-problem"><span class="prob-cat">GPS告警</span><span class="prob-sep">／</span><span class="prob-sub">查無告警資料</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -482,7 +483,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="3">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="3" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-15 19:35:00"><div>12-15 19:35</div><div class="lv-sub mono">20261217-004 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-15 19:37:00"><div>12-15 19:37</div><div class="lv-sub mono">20261217-004 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(3)" title="測試四｜點一下查看歷史案件">測試四</strong></td>
       <td class="lv-problem"><span class="prob-cat">GPS定位/軌跡</span><span class="prob-sep">／</span><span class="prob-sub">GPS定位未更新</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -498,7 +499,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="4">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="4" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-15 09:35:00"><div>12-15 09:35</div><div class="lv-sub mono">20261216-005 · MAIL</div></td>
+      <td class="lv-time" title="2026-12-15 09:37:00"><div>12-15 09:37</div><div class="lv-sub mono">20261216-005 · MAIL</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(4)" title="測試物流股份有限公司｜點一下查看歷史案件">測試物流股份有限公司</strong><div class="lv-sub">CCC-0003</div></td>
       <td class="lv-problem"><span class="prob-cat">GPS車機/通訊</span><span class="prob-sep">／</span><span class="prob-sub">GPS設備離線</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -514,7 +515,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="5">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="5" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-15 04:35:00"><div>12-15 04:35</div><div class="lv-sub mono">20261216-006 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-15 04:37:00"><div>12-15 04:37</div><div class="lv-sub mono">20261216-006 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(5)" title="測試物流｜點一下查看歷史案件">測試物流</strong></td>
       <td class="lv-problem"><span class="prob-cat">行車螢幕/影像症狀</span><span class="prob-sep">／</span><span class="prob-sub">行車影像黑屏</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -530,7 +531,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="6">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="6" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-15 01:35:00"><div>12-15 01:35</div><div class="lv-sub mono">20261216-007 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-15 01:37:00"><div>12-15 01:37</div><div class="lv-sub mono">20261216-007 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(6)" title="測試六｜點一下查看歷史案件">測試六</strong></td>
       <td class="lv-problem"><span class="prob-cat">共通平台－帳務/文件</span><span class="prob-sep">／</span><span class="prob-sub">發票</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -546,7 +547,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="7">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="7" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-14 13:35:00"><div>12-14 13:35</div><div class="lv-sub mono">20261216-008 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-14 13:37:00"><div>12-14 13:37</div><div class="lv-sub mono">20261216-008 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(7)" title="測試七｜點一下查看歷史案件">測試七</strong></td>
       <td class="lv-problem"><span class="prob-cat">SWIFT－硬體</span><span class="prob-sep">／</span><span class="prob-sub">硬體異常</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -562,7 +563,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="" data-idx="8">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="8" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-14 11:35:00"><div>12-14 11:35</div><div class="lv-sub mono">20261215-009 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-14 11:37:00"><div>12-14 11:37</div><div class="lv-sub mono">20261215-009 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(8)" title="測試物流｜點一下查看歷史案件">測試物流</strong><div class="lv-sub">DDD0004</div></td>
       <td class="lv-problem"><span class="prob-cat">GPS－施工/維修</span><span class="prob-sep">／</span><span class="prob-sub">拆機</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
@@ -578,7 +579,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       </div></td>
     </tr><tr class="overdue-row" data-idx="9">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="9" onclick="updateBatchBar()"></td>
-      <td class="lv-time" title="2026-12-08 01:35:00"><div>12-08 01:35</div><div class="lv-sub mono">20261215-0010 · 官方LINE</div></td>
+      <td class="lv-time" title="2026-12-08 01:37:00"><div>12-08 01:37</div><div class="lv-sub mono">20261215-0010 · 官方LINE</div></td>
       <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(9)" title="測試八｜點一下查看歷史案件">測試八</strong><div class="lv-sub">EEE-0005</div></td>
       <td class="lv-problem"><span class="prob-cat">GPS告警</span><span class="prob-sep">／</span><span class="prob-sub">GPS區域告警異常</span></td>
       <td class="lv-status"><div class="status-dropdown" style="position:relative;display:inline-block">
