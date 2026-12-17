@@ -17,7 +17,6 @@
 .records-table .lv-time{white-space:nowrap;}
 .records-table .lv-sub{font-size:12px;color:var(--text3);margin-top:2px;white-space:nowrap;}
 .lv-company-name{font-size:15px;cursor:pointer;color:var(--accent);white-space:nowrap;}
-.lv-problem{min-width:180px;}
 .prob-cat{font-weight:600;}
 .prob-sep{color:var(--text3);margin:0 2px;}
 .prob-sub{color:var(--text2);}
@@ -30,3 +29,21 @@
 .age-closed{font-size:13px;font-weight:600;color:var(--green);}
 .age-note{font-size:11px;color:var(--text3);white-space:nowrap;}
 .muted{color:var(--text3);}
+
+/* 2026-12-17 欄位間距（宗悌「欄位間距再調整」）：表格不再強制 1540px 寬，公司、問題不吃掉多餘空間，操作不用往右捲。 */
+.records-table.list-v2-table{min-width:900px;width:100%;}
+.records-table.list-v2-table th{padding:9px 8px;}
+.records-table.list-v2-table td{padding:7px 8px;vertical-align:middle;}
+.records-table.list-v2-table th:first-child,.records-table.list-v2-table td:first-child{width:28px;padding-left:12px;padding-right:4px;}
+.records-table.list-v2-table th.lv-time{width:150px;}
+.records-table.list-v2-table .lv-sub{font-size:11px;}
+.records-table.list-v2-table th.lv-company{width:140px;}
+.records-table.list-v2-table .lv-company-name{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}
+.records-table.list-v2-table th.lv-problem{width:auto;}
+.records-table.list-v2-table th.lv-status{width:120px;}
+.records-table.list-v2-table th.lv-handler{width:70px;}
+.records-table.list-v2-table th.lv-age{width:76px;}
+.records-table.list-v2-table th.lv-actions{width:1%;}
+.records-table.list-v2-table .lv-actions .row-actions{flex-wrap:nowrap;white-space:nowrap;gap:4px;}
+.records-table.list-v2-table .lv-actions .btn-sm{padding:3px 10px;font-size:13px;}
+.records-table.list-v2-table .prob-cat,.records-table.list-v2-table .prob-sub{white-space:nowrap;}

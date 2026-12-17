@@ -187,12 +187,12 @@
     return `<tr class="${meta.rowClass}" data-idx="${recordIndex}">
       <td style="text-align:center"><input type="checkbox" class="rowCheck" value="${recordIndex}" onclick="updateBatchBar()"></td>
       <td class="lv-time" title="${escapeHtml(fullTime)}"><div>${relTime(record.date)}</div><div class="lv-sub mono">${hl(record.id,query)}${record.channel?' · '+escapeHtml(record.channel):''}</div></td>
-      <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(${recordIndex})" title="查看歷史案件">${hl(record.company,query)||'—'}</strong>${record.plate?`<div class="lv-sub">${hl(record.plate,query)}</div>`:''}</td>
+      <td class="lv-company"><strong class="lv-company-name" onclick="showCompanyHistoryFromRow(${recordIndex})" title="${escapeHtml(record.company||'')}｜點一下查看歷史案件">${hl(record.company,query)||'—'}</strong>${record.plate?`<div class="lv-sub">${hl(record.plate,query)}</div>`:''}</td>
       <td class="lv-problem">${problemCell(record, query)}</td>
       <td class="lv-status">${statusCell(recordIndex, record)}</td>
       <td class="lv-handler">${hl(record.handler,query)||'—'}</td>
       <td class="lv-age">${ageCell(record)}</td>
-      <td><div class="row-actions">
+      <td class="lv-actions"><div class="row-actions">
         <button class="btn btn-outline btn-sm" onclick="showDetail(${recordIndex})">詳細</button>
         <button class="btn btn-outline btn-sm" onclick="openEdit(${recordIndex})">編輯</button>
         ${typeof getCaseLink==='function' && getCaseLink(record) ? '<button class="btn btn-outline btn-sm" title="開啟連結並複製案件摘要" onclick="openClickupFromList('+recordIndex+')">'+getCaseLink(record).label+'</button>' : ''}
@@ -276,10 +276,12 @@
     if(metaRow) metaRow.replaceWith(panel); else toolbar.appendChild(panel);
 
     // 表頭
+    const table=view.querySelector('.records-table');
+    if(table) table.classList.add('list-v2-table');
     const thead=view.querySelector('.records-table thead tr');
     if(thead){
       thead.innerHTML=`<th style="width:32px"><input type="checkbox" id="selectAll" onclick="toggleSelectAll()" style="cursor:pointer"></th>
-        <th class="lv-time">進線</th><th>公司</th><th>問題</th><th>狀態</th><th>處理人</th><th>已經幾天</th><th>操作</th>`;
+        <th class="lv-time">進線</th><th class="lv-company">公司</th><th class="lv-problem">問題</th><th class="lv-status">狀態</th><th class="lv-handler">處理人</th><th class="lv-age">已經幾天</th><th class="lv-actions">操作</th>`;
     }
     renderTabs();
     renderMoreButton();
