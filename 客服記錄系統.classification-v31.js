@@ -378,7 +378,8 @@ const V3_CLASSIFICATIONS=Object.freeze([
  Object.freeze({"code":"V3-0366","project":"FMS","product":"GPS","nature":"故障/異常","category":"GPS告警","subcategory":"查無告警資料","status":"使用中","mergedInto":null}),
  Object.freeze({"code":"V3-0367","project":"SWIFT","product":"AI地磅查核系統","nature":"問題反映","category":"SWIFT－硬體","subcategory":"硬體異常","status":"使用中","mergedInto":null}),
  Object.freeze({"code":"V3-0368","project":"SWIFT","product":"AI地磅查核系統","nature":"問題反映","category":"SWIFT－軟體","subcategory":"軟體異常","status":"使用中","mergedInto":null}),
- Object.freeze({"code":"V3-0369","project":"SWIFT","product":"AI地磅查核系統","nature":"諮詢","category":"SWIFT－問題諮詢","subcategory":"一般諮詢","status":"使用中","mergedInto":null})
+ Object.freeze({"code":"V3-0369","project":"SWIFT","product":"AI地磅查核系統","nature":"諮詢","category":"SWIFT－問題諮詢","subcategory":"一般諮詢","status":"使用中","mergedInto":null}),
+ Object.freeze({"code":"V3-0370","project":"FMS","product":"GPS","nature":"故障/異常","category":"GPS－登入/連線","subcategory":"App無法讀取資料","status":"使用中","mergedInto":null})
 ]);
 const V3_BY_CODE=new Map(V3_CLASSIFICATIONS.map(item=>[item.code,item]));
 function v3Active(product,nature,project="FMS"){return V3_CLASSIFICATIONS.filter(item=>item.status==="使用中"&&item.project===project&&item.product===product&&(!nature||item.nature===nature));}
