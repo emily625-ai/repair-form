@@ -31,5 +31,6 @@ drop policy if exists kb_articles_select_cs on public.kb_articles;
 create policy kb_articles_select_cs on public.kb_articles for select to authenticated
   using ((select ((auth.jwt() -> 'app_metadata') ->> 'role')) = any (array['admin','cs']));
 
+revoke insert, update, delete, truncate on public.kb_articles from authenticated;
 grant select on public.kb_articles to authenticated;
 revoke all on public.kb_articles from anon;
