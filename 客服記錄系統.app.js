@@ -34,6 +34,7 @@ function switchView(viewName, button){
   if(viewName==='analytics') renderAnalytics();
   if(viewName==='actlog') loadActivityLog();
   if(viewName==='line-import' && typeof renderLineImport==='function') renderLineImport();
+  if(viewName==='kb' && typeof renderKb==='function') renderKb();
 }
 
 function updateSub(){
