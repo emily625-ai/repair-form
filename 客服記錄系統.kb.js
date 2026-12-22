@@ -8,6 +8,7 @@ const KB_STATE={articles:[],loaded:false,loading:null,error:'',project:'',produc
 const KB_STYLE=`
 #view-kb .kb-wrap{display:flex;gap:14px;flex:1;min-height:0;padding:14px 18px;}
 #view-kb .kb-side{width:330px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;min-height:0;}
+#view-kb .search-box{flex:none;min-width:0;max-width:none;width:100%;}
 #view-kb .kb-filters{display:flex;gap:6px;flex-wrap:wrap;}
 #view-kb .kb-filters select{flex:1;min-width:0;}
 #view-kb .kb-count{font-size:12px;color:var(--text3);}
