@@ -5,8 +5,9 @@ function importExcel(event){
   event.target.value='';
   if(!file) return;
   const reader=new FileReader();
-  reader.onload=readerEvent=>{
+  reader.onload=async readerEvent=>{
     try{
+      const XLSX=await ensureXLSX();
       const workbook=XLSX.read(readerEvent.target.result,{type:'array',cellDates:true});
       const sheet=workbook.Sheets[workbook.SheetNames[0]];
       const data=XLSX.utils.sheet_to_json(sheet,{raw:false,dateNF:'yyyy-mm-dd HH:mm:ss'});

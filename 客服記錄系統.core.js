@@ -229,3 +229,21 @@ function buildActivityDetail(action, record){
   if(action==='編輯') return `編輯案件：${subject}`;
   return subject;
 }
+
+// 2026-12-31 瘦身：Excel 套件（約 900 KB）改成按「匯出 Excel」或匯入時才下載，打開系統不再先載入。
+// 舊頁 classic.html 仍在 <head> 直接載入，這裡會直接沿用。
+const XLSX_SCRIPT_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+let xlsxLoadingPromise=null;
+function ensureXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!xlsxLoadingPromise){
+    xlsxLoadingPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=XLSX_SCRIPT_URL;
+      script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error('Excel 套件載入失敗'));
+      script.onerror=()=>reject(new Error('Excel 套件載入失敗，請確認網路後再試一次'));
+      document.head.appendChild(script);
+    }).catch(error=>{xlsxLoadingPromise=null;throw error;});
+  }
+  return xlsxLoadingPromise;
+}

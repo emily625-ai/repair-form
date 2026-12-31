@@ -32,10 +32,13 @@ function exportExcel(){
     處理時間:calcDur(record.date,record.closeDate)||'',
     保固狀態:record.warranty
   }));
-  const worksheet=XLSX.utils.json_to_sheet(data);
-  const workbook=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook,worksheet,'售服記錄');
-  XLSX.writeFile(workbook,`客服案件記錄_${new Date().toISOString().slice(0,10)}.xlsx`);
+  const fileName=`客服案件記錄_${new Date().toISOString().slice(0,10)}.xlsx`;
+  return ensureXLSX().then(XLSX=>{
+    const worksheet=XLSX.utils.json_to_sheet(data);
+    const workbook=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook,worksheet,'售服記錄');
+    XLSX.writeFile(workbook,fileName);
+  }).catch(error=>alert('匯出失敗：'+error.message));
 }
 
 function getWeekLabel(date){
