@@ -22,6 +22,13 @@ function openSurveyTodoView(mode){
   applyFilters();
 }
 
+function openTodayCasesView(){
+  const recordsTab=document.querySelectorAll('.tab-btn')[0];
+  if(recordsTab) switchView('records',recordsTab);
+  if(typeof setListTab==='function') setListTab('today');
+  else applyFilters();
+}
+
 function toggleOverdueView(){
   const overdueBtn=document.getElementById('overdueBtn');
   if(overdueBtn){
@@ -59,16 +66,10 @@ function collectDailyTodos(){
   const todayText=getTodayTodoDateText();
   const todayRecords=records.filter(record=>getDateOnlyText(record.date)===todayText);
   if(todayRecords.length){
-    todos.push(createTodoItem({color:'var(--accent)',icon:'📌',text:`今日 ${todayRecords.length} 筆新案件`}));
+    todos.push(createTodoItem({color:'var(--accent)',icon:'📌',text:`今日 ${todayRecords.length} 筆新案件`,action:'openTodayCasesView()'}));
   }
-  const closedWithoutSurvey=records.filter(record=>record.status==='結案' && !record.surveySent);
-  if(closedWithoutSurvey.length){
-    todos.push(createTodoItem({color:'var(--purple)',icon:'📝',text:`${closedWithoutSurvey.length} 筆結案未發問卷`,action:"openSurveyTodoView('closed-unsent')"}));
-  }
-  const sentWithoutReply=records.filter(record=>record.surveySent && !record.surveyReplied);
-  if(sentWithoutReply.length){
-    todos.push(createTodoItem({color:'var(--accent2)',icon:'📨',text:`${sentWithoutReply.length} 筆問卷未回覆`,action:"openSurveyTodoView('sent-unreplied')"}));
-  }
+  // 2026-12-31 規劃書第七段第 4 項：提醒列只留逾期、快逾期、待開發票、今日新增。
+  // 結案未發問卷、問卷未回覆改到案件列表「更多篩選」的「問卷」選單。
   return todos;
 }
 

@@ -104,6 +104,7 @@
   function activeMoreCount(){
     let n=MORE_FILTER_IDS.filter(id=>document.getElementById(id) && document.getElementById(id).value).length;
     if(document.getElementById('filterDateFrom').value || document.getElementById('filterDateTo').value) n++;
+    if(surveyTodoMode) n++;
     return n;
   }
 
@@ -115,7 +116,16 @@
     btn.classList.toggle('has-active', n>0);
     const panel=document.getElementById('moreFilterPanel');
     if(panel) panel.style.display=moreOpen?'':'none';
+    const survey=document.getElementById('filterSurvey');
+    if(survey) survey.value=surveyTodoMode||'';
   }
+
+  // 2026-12-31 規劃書第七段第 4 項：問卷兩項從提醒列移到這裡。
+  window.setSurveyFilter=function(mode){
+    surveyTodoMode=mode||'';
+    if(surveyTodoMode){invoiceOnly='';showOverdue=false;}
+    applyFilters();
+  };
 
   window.toggleMoreFilters=function(){
     moreOpen=!moreOpen;
@@ -250,6 +260,11 @@
     dateItem.append(' ～ ');
     dateItem.appendChild(to);
     panel.appendChild(dateItem);
+    const survey=document.createElement('select');
+    survey.id='filterSurvey';
+    survey.innerHTML='<option value="">全部</option><option value="closed-unsent">結案未發問卷</option><option value="sent-unreplied">問卷未回覆</option>';
+    survey.onchange=()=>window.setSurveyFilter(survey.value);
+    panel.appendChild(wrapLabel('問卷', survey));
     const perPage=document.getElementById('perPageSelect');
     if(perPage) panel.appendChild(wrapLabel('每頁', perPage));
 

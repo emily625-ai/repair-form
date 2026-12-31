@@ -47,3 +47,7 @@
 .records-table.list-v2-table .lv-actions .row-actions{flex-wrap:nowrap;white-space:nowrap;gap:4px;}
 .records-table.list-v2-table .lv-actions .btn-sm{padding:3px 10px;font-size:13px;}
 .records-table.list-v2-table .prob-cat,.records-table.list-v2-table .prob-sub{white-space:nowrap;}
+
+/* 2026-12-31 規劃書第七段第 5 項：超過 7 天未結案的案件整列淺紅底（待專案交接不算逾期，不會標色）。 */
+.records-table.list-v2-table tr.overdue-row td{background:var(--tint-red,#fdecec)!important;}
+.records-table.list-v2-table tr.overdue-row:hover td{background:#fbe0e0!important;}

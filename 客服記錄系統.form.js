@@ -124,6 +124,7 @@ function openNewForm(){
   window._customId=null;
   window._lineImportContext=null;
   document.getElementById('formTitle').textContent='新增案件';
+  setQuickEntryVisible(true);
   const now=new Date();now.setSeconds(0,0);
   const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,19);
   document.getElementById('fDate').value=local;
@@ -156,6 +157,7 @@ function openEdit(idx){
   const r=filtered[idx];
   editIdx=r.id;
   document.getElementById('formTitle').textContent='編輯案件 '+r.id;
+  setQuickEntryVisible(false);
   document.getElementById('fDate').value=formatDateInputValue(r.date);
   document.getElementById('fChannel').value=r.channel||'官方LINE';
   const cs=document.getElementById('fCompany');
@@ -205,6 +207,7 @@ function copyDetailRecord(){
   editIdx=null;
   window._customId=null;
   document.getElementById('formTitle').textContent='新增案件（複製 '+source.id+'）';
+  setQuickEntryVisible(false);
   document.getElementById('fDate').value='';
   document.getElementById('fChannel').value=source.channel||'官方LINE';
   fillCompanyField(source.company);
@@ -348,6 +351,7 @@ function applyQuickResult(){
   closeQuickForm();
   editIdx=null;
   document.getElementById('formTitle').textContent='新增案件';
+  setQuickEntryVisible(true);
   document.getElementById('fDate').value=quickParsed.date||'';
   document.getElementById('fChannel').value='官方LINE';
   document.getElementById('fCompany').value='';
@@ -399,6 +403,7 @@ function createChildCase(){
   closeDetail();
   editIdx = null;
   document.getElementById('formTitle').textContent = '衍生子案件（父：'+parent.id+'）';
+  setQuickEntryVisible(false);
   const now = new Date(); now.setSeconds(0,0);
   document.getElementById('fDate').value = now.toISOString().slice(0,19);
   document.getElementById('fChannel').value = parent.channel || '官方LINE';
@@ -443,6 +448,7 @@ function copyLastRecord(){
   const last=records[0];
   editIdx=null;
   document.getElementById('formTitle').textContent='新增案件（複製上筆）';
+  setQuickEntryVisible(false);
   const now=new Date();now.setSeconds(0,0);
   const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,19);
   document.getElementById('fDate').value=local;
@@ -491,4 +497,17 @@ async function saveRecord(){
     await loadRecords();
   }catch(e){showToast('儲存失敗：'+e.message,'var(--red)');}
   setLoading(false);
+}
+
+
+// 2026-12-31 規劃書第七段第 6 項：「快速新增」和「新增案件」只留一個按鈕。
+// 貼上 LINE 訊息自動解析改放在新增案件畫面右上角。
+function setQuickEntryVisible(show){
+  const btn=document.getElementById('fQuickEntryBtn');
+  if(btn) btn.style.display=show?'':'none';
+}
+
+function openQuickFromForm(){
+  closeForm();
+  openQuickForm();
 }

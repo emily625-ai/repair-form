@@ -279,7 +279,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 @media (max-width:760px){.sidenav{width:150px;}.home-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
 <link rel="stylesheet" href="./客服記錄系統.theme-lavender.css?v=20261216-notify">
-<link rel="stylesheet" href="./客服記錄系統.list-v2.css?v=20261217-cols">
+<link rel="stylesheet" href="./客服記錄系統.list-v2.css?v=20261231-list46">
 </head>
 <body class="auth-locked">
 
@@ -311,8 +311,6 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
     <button class="tab-btn" data-view="line-import" onclick="switchView('line-import',this)">💬 LINE 匯入</button>
     <button class="tab-btn" data-view="kb" onclick="switchView('kb',this)">📚 知識庫</button>
     <button class="tab-btn nav-home active" data-view="home" onclick="switchView('home',this)">🏠 首頁</button>
-    <div class="sidenav-section">之後再做</div>
-    <div class="sidenav-later">🔔 通知</div>
   </nav>
   <div class="main-col">
   <div class="topbar">
@@ -335,7 +333,6 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
       <div class="action-group">
         <button class="btn btn-outline btn-sm" id="lineNotifyBtn" onclick="toggleLineNotify()">🔔 開啟 LINE 通知</button>
         <button class="btn btn-outline btn-sm" onclick="loadRecords()">↻ 重新整理</button>
-        <button class="btn btn-outline btn-sm" onclick="openQuickForm()">⚡ 快速新增</button>
         <button class="btn btn-primary btn-sm" onclick="openNewForm()">＋ 新增案件</button>
       </div>
     </div>
@@ -396,7 +393,6 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
           <span id="filterResultInfo" class="filter-summary"></span>
         </div>
         <div class="action-group">
-          <button class="btn btn-outline btn-sm" onclick="openQuickForm()">⚡ 快速新增</button>
           <button class="btn btn-primary btn-sm" onclick="openNewForm()">＋ 新增案件</button>
         </div>
       </div>
@@ -643,7 +639,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <!-- Form Modal -->
 <div class="modal-overlay" id="formModal">
   <div class="modal">
-    <div class="mh"><div class="mt" id="formTitle">新增案件</div><button class="mc" onclick="closeForm()">✕</button></div>
+    <div class="mh"><div class="mt" id="formTitle">新增案件</div><div style="display:flex;align-items:center;gap:8px"><button class="btn btn-outline btn-sm" id="fQuickEntryBtn" type="button" onclick="openQuickFromForm()" title="貼上 LINE 訊息，系統自動解析欄位">⚡ 貼上 LINE 訊息自動帶入</button><button class="mc" onclick="closeForm()">✕</button></div></div>
     <div class="mb">
       <div class="fg">
         <div class="fgr"><div class="flb">進線日期時間 *</div><input type="datetime-local" id="fDate" class="fi" step="1"></div>
@@ -741,7 +737,7 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.data.js?v=20261215-1"></script>
 <script src="./客服記錄系統.auth.js?v=20260725-2"></script>
 <script src="./客服記錄系統.surveycake.js?v=20261215-1"></script>
-<script src="./客服記錄系統.form.js?v=20261215-closedate"></script>
+<script src="./客服記錄系統.form.js?v=20261231-list46"></script>
 <script src="./客服記錄系統.clickup.js?v=20261215-cu2"></script>
 <script src="./客服記錄系統.list.js?v=20261215-pj1"></script>
 <script src="./客服記錄系統.analytics.js?v=20261007-product-v1"></script>
@@ -751,12 +747,12 @@ body:has(#view-home.active) #dailyTodo{display:none!important;}
 <script src="./客服記錄系統.case-suggest.js?v=20261218-app"></script>
 <script src="./客服記錄系統.line-import.js?v=20261216-rongfu"></script>
 <script src="./客服記錄系統.line-notify.js?v=20261216-rongfu"></script>
-<script src="./客服記錄系統.todo.js?v=20261215-1"></script>
+<script src="./客服記錄系統.todo.js?v=20261231-list46"></script>
 <script src="./客服記錄系統.home.js?v=20261216-hide-handover"></script>
 <script src="./客服記錄系統.batch.js?v=20260513-1"></script>
 <script src="./客服記錄系統.actions.js?v=20260725-3"></script>
 <script src="./客服記錄系統.report-tools.js?v=20261215-handover"></script>
-<script src="./客服記錄系統.list-v2.js?v=20261217-cols"></script>
+<script src="./客服記錄系統.list-v2.js?v=20261231-list46"></script>
 <script src="./客服記錄系統.kb.js?v=20261222-kb2"></script>
 </body>
 </html>
